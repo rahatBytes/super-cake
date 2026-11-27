@@ -1,0 +1,50 @@
+{
+  "name": "super-cake",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests",
+    "gen:images": "node scripts/gen-images.mjs",
+    "gen:og": "node scripts/gen-og.mjs",
+    "wa:health": "node scripts/whatsapp-health.mjs",
+    "wa:templates": "node scripts/whatsapp-templates.mjs",
+    "wa:templates:create": "node scripts/whatsapp-templates.mjs --create",
+    "db:reset": "node -e \"require('fs').rmSync('.data',{recursive:true,force:true});console.log('demo data reset — restart dev server to reseed')\""
+  },
+  "dependencies": {
+    "@animateicons/react": "^0.13.0",
+    "@react-pdf/renderer": "^4.9.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0",
+    "date-fns": "^4.4.0",
+    "framer-motion": "^14.6.0",
+    "lucide-react": "^1.61.0",
+    "next": "16.4.3",
+    "next-themes": "^0.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-toastify": "^11.2.0",
+    "recharts": "^3.10.1",
+    "resend": "^6.37.0",
+    "sweetalert2": "^11.26.25",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.3",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

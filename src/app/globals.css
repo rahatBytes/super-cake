@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+/* Skeleton loading animation */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--surface)) 0%,
+    hsl(var(--line)) 50%,
+    hsl(var(--surface)) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* light theme — warm bakery cream + rose */
+  --bg: 32 100% 98%;
+  --bg-elevated: 0 0% 100%;
+  --fg: 240 20% 12%;
+  --muted: 240 8% 46%;
+  --border: 240 12% 90%;
+  --brand: 344 90% 62%;
+  --brand-strong: 344 85% 52%;
+  --brand-fg: 0 0% 100%;
+  --accent: 32 95% 55%;
+  --ring: 344 90% 62%;
+  --success: 152 60% 35%;
+  --warning: 38 92% 45%;
+  --danger: 350 80% 50%;
+}
+
+.dark {
+  /* dark theme — deep plum + rose glow */
+  --bg: 255 25% 7%;
+  --bg-elevated: 255 22% 10%;
+  --fg: 30 30% 95%;
+  --muted: 240 8% 65%;
+  --border: 250 16% 18%;
+  --brand: 344 92% 66%;
+  --brand-strong: 344 90% 60%;
+  --brand-fg: 255 25% 8%;
+  --accent: 32 95% 60%;
+  --ring: 344 92% 66%;
+  --success: 152 55% 50%;
+  --warning: 38 92% 60%;
+  --danger: 350 85% 62%;
+}
+
+@theme inline {
+  --color-bg: hsl(var(--bg));
+  --color-surface: hsl(var(--bg-elevated));
+  --color-fg: hsl(var(--fg));
+  --color-muted: hsl(var(--muted));
+  --color-line: hsl(var(--border));
+  --color-brand: hsl(var(--brand));
+  --color-brand-strong: hsl(var(--brand-strong));
+  --color-brand-fg: hsl(var(--brand-fg));
+  --color-accent: hsl(var(--accent));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-danger: hsl(var(--danger));
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-body), ui-sans-serif, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 18px 40px -18px rgb(0 0 0 / 0.3);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-sprinkle: sprinkle 8s linear infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-reveal-up: reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise-up: rise-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise-in: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translateY(26px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  /* Transform-only: safe for above-the-fold/LCP content because the element is
+     painted (opacity 1) from the first frame. */
+  @keyframes rise-up {
+    from { transform: translateY(18px); }
+    to { transform: translateY(0); }
+  }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(3deg); }
+  }
+  @keyframes sprinkle {
+    0% { transform: translateY(-10%) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: hsl(var(--bg));
+    color: hsl(var(--fg));
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: hsl(var(--brand) / 0.25);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+  }
+
+  /* elegant focus ring everywhere */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page { padding-inline: 1.5rem; }
+  }
+
+  .card {
+    background: hsl(var(--bg-elevated));
+    border: 1px solid hsl(var(--border));
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* Grid items default to `min-width: auto`, so one wide child (a
+     horizontal scroller, a canvas, a nowrap button) stretches the whole
+     track and drags the page into horizontal scroll on small screens.
+     Let every grid child shrink instead; Tailwind utilities such as
+     `min-w-full` still win because they live in a later layer. */
+  .grid > * {
+    min-width: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.925rem;
+    line-height: 1;
+    padding: 0.75rem 1.4rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn:not(:disabled):hover { transform: translateY(-2px); }
+  .btn:not(:disabled):active { transform: translateY(0); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-strong)));
+    color: hsl(var(--brand-fg));
+    box-shadow: 0 10px 24px -12px hsl(var(--brand) / 0.9);
+  }
+  .btn-primary:not(:disabled):hover { box-shadow: 0 16px 30px -12px hsl(var(--brand) / 0.95); }
+
+  .btn-ghost {
+    background: transparent;
+    color: hsl(var(--fg));
+    border: 1px solid hsl(var(--border));
+  }
+  .btn-ghost:not(:disabled):hover { background: hsl(var(--fg) / 0.05); }
+
+  .btn-soft {
+    background: hsl(var(--brand) / 0.12);
+    color: hsl(var(--brand-strong));
+  }
+  .btn-soft:not(:disabled):hover { background: hsl(var(--brand) / 0.2); }
+
+  .btn-lg { padding: 0.95rem 1.9rem; font-size: 1rem; }
+  .btn-sm { padding: 0.5rem 0.95rem; font-size: 0.82rem; }
+  .btn-block { width: 100%; }
+
+  .field {
+    width: 100%;
+    background: hsl(var(--bg-elevated));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.85rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+    color: hsl(var(--fg));
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field::placeholder { color: hsl(var(--muted)); }
+  .field:focus {
+    outline: none;
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 3px hsl(var(--ring) / 0.18);
+  }
+
+  .label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: hsl(var(--muted));
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.01em;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--bg-elevated));
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .chip:hover { border-color: hsl(var(--brand) / 0.5); transform: translateY(-1px); }
+  .chip[data-active="true"] {
+    background: hsl(var(--brand) / 0.14);
+    border-color: hsl(var(--brand));
+    color: hsl(var(--brand-strong));
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .prose-bn h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-top: 2rem;
+    margin-bottom: 0.7rem;
+  }
+  .prose-bn p {
+    line-height: 1.85;
+    color: hsl(var(--fg) / 0.85);
+    margin-bottom: 1rem;
+  }
+  .prose-bn ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-bottom: 1rem;
+    line-height: 1.9;
+    color: hsl(var(--fg) / 0.85);
+  }
+  .prose-bn strong { color: hsl(var(--fg)); }
+  .prose-bn h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-top: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+  .prose-bn ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+    margin-bottom: 1rem;
+    line-height: 1.9;
+    color: hsl(var(--fg) / 0.85);
+  }
+  .prose-bn li { margin-bottom: 0.3rem; }
+  .prose-bn > :first-child { margin-top: 0; }
+
+  /* Inline icons sit on the text baseline, which drops them below the line
+     (emoji-sized headings look fine). Flex/grid children ignore this. */
+  :where(p, li, dd, dt, span, strong, label, td, div, a, button) svg {
+    vertical-align: middle;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, hsl(var(--border) / 0.5) 25%, hsl(var(--border) / 0.9) 50%, hsl(var(--border) / 0.5) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+    border-radius: 0.75rem;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(120deg, hsl(var(--brand)), hsl(var(--accent)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background: hsl(var(--bg-elevated) / 0.78);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------- react-toastify polish ---------------- */
+/* Keep toasts clear of the sticky header (h-16) at every breakpoint — the
+   library default sits 16px from the top and covers the topbar actions.
+   Higher specificity than the library's own rules, so it also wins in the
+   ≤480px media query (where the container snaps to top: 0). */
+.Toastify__toast-container.Toastify__toast-container--top-right {
+  top: 4.5rem;
+}
+/* Slim the countdown to a hairline instead of the default 5px block. */
+.Toastify__toast .Toastify__progress-bar--wrp {
+  height: 3px;
+}
+/* Match the site's font stack (Bengali text) instead of the library default. */
+.Toastify__toast {
+  font-family: inherit;
+}
+
+/* ---------------- invoice print (fallback) ---------------- */
+/* PDF download is the primary path (/api/invoice/.../pdf); print keeps only
+   the invoice card — no site header/footer spill (full-page bug fix). */
+@page { size: A4; margin: 12mm; }
+@media print {
+  body * { visibility: hidden; }
+  #invoice, #invoice * { visibility: visible; }
+  #invoice { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; }
+}
