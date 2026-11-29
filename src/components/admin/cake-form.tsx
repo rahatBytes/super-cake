@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { Add01, Delete02, Eye, Loading01 } from "@animateicons/react/huge";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CATEGORIES, FLAVORS, MAX_CAKE_IMAGES, OCCASIONS, WEIGHTS } from "@/lib/constants";
 import { formatBDT, weightLabel } from "@/lib/utils";
 import { saveCakeAction, uploadImagesAction, type ActionState } from "@/lib/actions/admin";
@@ -20,6 +21,14 @@ interface SizeRow {
   weight: number;
   price: number;
   is_available: boolean;
+}
+
+/** One thumbnail in the form: an already-saved URL or a freshly picked file. */
+interface ImageEntry {
+  key: string;
+  url: string | null;
+  file: File | null;
+  preview: string;
 }
 
 export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categories?: string[]; flavours?: string[] }) {
@@ -40,7 +49,9 @@ export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categori
       };
     }),
   );
-  const [images, setImages] = useState<string[]>(cake?.image_urls ?? []);
+  const [entries, setEntries] = useState<ImageEntry[]>(() =>
+    (cake?.image_urls ?? []).map((url) => ({ key: url, url, file: null, preview: url })),
+  );
   const [urlText, setUrlText] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -79,8 +90,40 @@ export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categori
     setSizes((prev) => prev.map((s) => (s.weight === weight ? { ...s, ...patch } : s)));
   }
 
-  function removeImage(url: string) {
-    setImages((prev) => prev.filter((u) => u !== url));
+  function removeImage(entry: ImageEntry) {
+    if (entry.file) URL.revokeObjectURL(entry.preview);
+    setEntries((prev) => prev.filter((e) => e.key !== entry.key));
+  }
+
+  /** Picked files appear in the preview immediately, before anything is uploaded. */
+  function addFiles(files: File[]) {
+    setEntries((prev) => [
+      ...prev,
+      ...files.map((file) => ({
+        key: `local-${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
+        url: null,
+        file,
+        preview: URL.createObjectURL(file),
+      })),
+    ]);
+  }
+
+  /** Swap a thumbnail with its neighbour — the saved order drives the storefront. */
+  function moveImage(index: number, direction: -1 | 1) {
+    setEntries((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  /** Promote one image to the front so it becomes the card/listing cover. */
+  function setCover(index: number) {
+    setEntries((prev) =>
+      index <= 0 ? prev : [prev[index], ...prev.filter((_, i) => i !== index)],
+    );
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -96,59 +139,65 @@ export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categori
     const fd = new FormData(e.currentTarget);
     setUploadError("");
 
-    let urls = [...images];
     let dispatched = false;
 
     try {
-      // 1. upload any picked files first
-      const files = fd.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
-      if (files.length) {
-        // Bail before uploading — the validator would reject the save anyway.
-        if (images.length + files.length > MAX_CAKE_IMAGES) {
-          setUploadError(
-            `সর্বোচ্চ ${MAX_CAKE_IMAGES} টি ছবি রাখা যায় — আপনার ইতিমধ্যে ${images.length} টি আছে। আগে কিছু মুছে ফেলুন।`,
-          );
-          return;
-        }
+      // 1. pasted URLs are appended after the picked/saved images
+      const pasted = urlText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (entries.length + pasted.length === 0) {
+        setUploadError("অন্তত একটা ছবি দিন — ফাইল আপলোড অথবা ইমেজ URL");
+        return;
+      }
+
+      if (entries.length + pasted.length > MAX_CAKE_IMAGES) {
+        setUploadError(
+          `সর্বোচ্চ ${MAX_CAKE_IMAGES} টি ছবি রাখা যায় — এখন ${entries.length + pasted.length} টি। কিছু মুছে ফেলুন।`,
+        );
+        return;
+      }
+
+      // 2. upload the picked files in the exact order shown in the preview
+      const fileEntries = entries.filter(
+        (entry): entry is ImageEntry & { file: File } => entry.file !== null,
+      );
+      let uploaded: string[] = [];
+      if (fileEntries.length) {
         setUploading(true);
         const up = new FormData();
-        for (const f of files) up.append("images", await compressImageFile(f));
+        for (const entry of fileEntries) up.append("images", await compressImageFile(entry.file));
         const res = await uploadImagesAction(up);
         setUploading(false);
         if (res.error) {
           setUploadError(res.error);
           return;
         }
-        urls = [...urls, ...res.urls];
+        uploaded = res.urls;
       }
 
-      // 2. merge manually pasted URLs
-      const pasted = urlText
-        .split(/\r?\n/)
-        .map((s) => s.trim())
+      // 3. rebuild the list in preview order: saved URL or its uploaded result
+      let next = 0;
+      const ordered = entries
+        .map((entry) => entry.url ?? uploaded[next++] ?? "")
         .filter(Boolean);
-      urls = Array.from(new Set([...urls, ...pasted]));
+      const finalUrls = Array.from(new Set([...ordered, ...pasted]));
 
-      if (!urls.length) {
+      if (!finalUrls.length) {
         setUploadError("অন্তত একটা ছবি দিন — ফাইল আপলোড অথবা ইমেজ URL");
         return;
       }
 
-      if (urls.length > MAX_CAKE_IMAGES) {
-        setUploadError(
-          `সর্বোচ্চ ${MAX_CAKE_IMAGES} টি ছবি রাখা যায় — এখন ${urls.length} টি হয়ে গেছে। কিছু মুছে ফেলুন।`,
-        );
-        return;
-      }
-
-      // 3. sync JSON hidden fields and dispatch the save action
-      fd.set("image_urls", JSON.stringify(urls));
+      // 4. sync JSON hidden fields and dispatch the save action
+      fd.set("image_urls", JSON.stringify(finalUrls));
       fd.set("occasions", JSON.stringify(occasions));
       fd.set("sizes", JSON.stringify(sizes.filter((s) => s.price > 0)));
       fd.set("base_price", String(basePrice));
       fd.set("image_fit", imageFit);
       fd.set("image_position", imagePosition);
-      setImages(urls);
+      setEntries(finalUrls.map((url) => ({ key: url, url, file: null, preview: url })));
 
       dispatched = true;
       startTransition(() => {
@@ -342,32 +391,74 @@ export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categori
         <div className="card space-y-4 p-5 lg:col-span-2">
           <h2 className="text-base font-extrabold">ছবি / Images *</h2>
 
-          {images.length > 0 && (
+          {entries.length > 0 && (
             <div className="flex flex-wrap gap-3">
-              {images.map((url) => (
-                <div key={url} className="relative">
+              <p className="w-full text-xs text-muted">
+                <strong className="text-fg">প্রথম ছবিটাই</strong> কার্ড, লিস্ট ও হোমপেজে দেখানো হয় — ◀ ▶ দিয়ে ক্রম বদলান, “প্রথমে” দিয়ে সরাসরি কভার বানান।
+              </p>
+              {entries.map((entry, index) => (
+                <div key={entry.key} className="relative">
                   <Image
-                    src={url}
+                    src={entry.preview}
                     alt="কেকের ছবি"
                     width={96}
                     height={96}
+                    unoptimized={entry.file !== null}
                     onLoad={(e) => {
                       const img = e.currentTarget;
                       setPreviewDims((prev) =>
-                        prev[url] ? prev : { ...prev, [url]: `${img.naturalWidth}×${img.naturalHeight}` },
+                        prev[entry.key]
+                          ? prev
+                          : { ...prev, [entry.key]: `${img.naturalWidth}×${img.naturalHeight}` },
                       );
                     }}
                     className={`h-24 w-24 rounded-xl border border-line ${imageFit === "contain" ? "object-contain bg-surface" : "object-cover"}`}
                   />
-                  {previewDims[url] && (
-                    <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      {previewDims[url]}
+                  {previewDims[entry.key] && (
+                    <span className="absolute right-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      {previewDims[entry.key]}
                     </span>
                   )}
+                  {index === 0 && (
+                    <span className="absolute left-1 top-1 rounded bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-brand-fg">
+                      প্রথম ছবি
+                    </span>
+                  )}
+                  <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => moveImage(index, -1)}
+                        disabled={index === 0}
+                        aria-label="ছবিটি একধাপ আগে আনুন"
+                        className="grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white disabled:opacity-30"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveImage(index, 1)}
+                        disabled={index === entries.length - 1}
+                        aria-label="ছবিটি একধাপ পরে নিন"
+                        className="grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white disabled:opacity-30"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                    {index > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setCover(index)}
+                        className="rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                      >
+                        প্রথমে
+                      </button>
+                    )}
+                  </div>
                   <button
                     type="button"
-                    onClick={() => removeImage(url)}
-                    aria-label={`ছবি মুছুন ${url}`}
+                    onClick={() => removeImage(entry)}
+                    aria-label={`ছবি মুছুন ${entry.url ?? entry.file?.name ?? ""}`}
                     className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-danger text-white shadow-soft"
                     onMouseEnter={() => removeImageIcon.current?.startAnimation()}
                     onMouseLeave={() => removeImageIcon.current?.stopAnimation()}
@@ -423,8 +514,23 @@ export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categori
             <label htmlFor="cake-images" className="label">
               ফাইল আপলোড (একাধিক হতে পারে)
             </label>
-            <input id="cake-images" type="file" name="images" multiple accept="image/*" className="field" />
-            <p className="mt-1 text-xs text-muted">সর্বোচ্চ ৫MB per file — JPG / PNG / WEBP / GIF / AVIF। বড় ছবি আপলোডের আগে অটো ছোট হবে (সর্বোচ্চ ১৬০০px)।</p>
+            <input
+              id="cake-images"
+              type="file"
+              multiple
+              accept="image/*"
+              className="field"
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                if (files.length) addFiles(files);
+                // Reset so picking the same file again still fires onChange.
+                e.target.value = "";
+              }}
+            />
+            <p className="mt-1 text-xs text-muted">
+              সর্বোচ্চ ৫MB per file — JPG / PNG / WEBP / GIF / AVIF। বড় ছবি আপলোডের আগে অটো ছোট হবে
+              (সর্বোচ্চ ১৬০০px)। বেছে নেওয়া ছবি সাথে সাথে উপরে প্রিভিউতে দেখা যাবে।
+            </p>
           </div>
 
           <div>
@@ -442,7 +548,11 @@ export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categori
             <p className="mt-1 text-xs text-muted">আপলোড করা + এখানে দেওয়া URL দুটো একসাথে সেভ হবে।</p>
           </div>
 
-          <input type="hidden" name="image_urls" value={JSON.stringify(images)} />
+          <input
+            type="hidden"
+            name="image_urls"
+            value={JSON.stringify(entries.map((e) => e.url).filter(Boolean))}
+          />
           <input type="hidden" name="occasions" value={JSON.stringify(occasions)} />
           <input type="hidden" name="sizes" value={JSON.stringify(sizes.filter((s) => s.price > 0))} />
         </div>

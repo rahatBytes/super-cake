@@ -54,6 +54,35 @@ function asStatus(value: string | string[] | undefined): WhatsAppLogStatus | und
   return raw && raw in STATUS_LABEL ? (raw as WhatsAppLogStatus) : undefined;
 }
 
+/**
+ * WhatsApp failures are stored as raw Graph API JSON. Show the human-readable
+ * message instead of the whole payload, keeping the raw text as the title.
+ */
+function formatDetail(detail: string): string {
+  const raw = detail.trim();
+  if (!raw) return "";
+  let text = raw;
+  if (raw.startsWith("{") || raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      const node = Array.isArray(parsed) ? parsed[0] : parsed;
+      const err = (node as { error?: unknown })?.error ?? node;
+      const obj = err as { message?: string; error_user_msg?: string; title?: string };
+      if (obj && typeof obj === "object") {
+        const parts = [obj.title, obj.message, obj.error_user_msg].filter(
+          (v): v is string => typeof v === "string" && v.length > 0,
+        );
+        if (parts.length) text = parts.join(" — ");
+      } else if (typeof err === "string") {
+        text = err;
+      }
+    } catch {
+      // Not valid JSON — fall back to the raw text.
+    }
+  }
+  return text.length > 220 ? `${text.slice(0, 220)}…` : text;
+}
+
 export default async function AdminWhatsAppPage({
   searchParams,
 }: {
@@ -188,7 +217,9 @@ export default async function AdminWhatsAppPage({
                   </td>
                   <td className="max-w-[260px] px-4 py-3 text-[11px] text-muted">
                     {row.detail ? (
-                      <span className="break-words">{row.detail.slice(0, 220)}</span>
+                      <span className="break-words" title={row.detail}>
+                        {formatDetail(row.detail)}
+                      </span>
                     ) : (
                       "—"
                     )}

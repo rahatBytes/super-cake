@@ -157,7 +157,7 @@ export default async function AdminCakesPage({
                     <td className="px-4 py-3">
                       <div className="flex flex-col items-end gap-2">
                         <Link href={`/admin/cakes/${cake.id}/edit`} className="btn btn-soft btn-sm">
-                          <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit
+                          <Pencil className="h-3.5 w-3.5" aria-hidden /> এডিট
                         </Link>
                         <a
                           href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(

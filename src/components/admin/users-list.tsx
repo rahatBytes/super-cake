@@ -154,12 +154,12 @@ export function UsersList({ users, stats }: UsersListProps) {
                       {isBlocked ? (
                         <span className="badge bg-rose-500/15 text-rose-600 dark:text-rose-400">
                           <Ban className="mr-1 h-3 w-3" aria-hidden />
-                          Blocked
+                          ব্লকড
                         </span>
                       ) : (
                         <span className="badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                           <CheckCircle className="mr-1 h-3 w-3" aria-hidden />
-                          Active
+                          সক্রিয়
                         </span>
                       )}
                     </td>
@@ -178,11 +178,11 @@ export function UsersList({ users, stats }: UsersListProps) {
                           "লোড হচ্ছে..."
                         ) : isBlocked ? (
                           <>
-                            <CheckCircle className="h-3.5 w-3.5" aria-hidden /> Unblock
+                            <CheckCircle className="h-3.5 w-3.5" aria-hidden /> আনব্লক
                           </>
                         ) : (
                           <>
-                            <Ban className="h-3.5 w-3.5" aria-hidden /> Block
+                            <Ban className="h-3.5 w-3.5" aria-hidden /> ব্লক
                           </>
                         )}
                       </button>

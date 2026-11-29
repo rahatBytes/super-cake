@@ -24,7 +24,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
   const [state, formAction, pending] = useActionState(saveSettingsAction, initial);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} className="space-y-5 pb-24">
       {state.error && (
         <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">
           <AnimIcon name="alert" className="h-4 w-4 shrink-0" /> {state.error}
@@ -397,8 +397,8 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         </section>
       </div>
 
-      <div className="sticky bottom-4 z-10">
-        <div className="card flex flex-wrap items-center justify-between gap-3 border-brand/30 bg-surface/95 p-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:left-64">
+        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <p className="flex items-center gap-2 text-xs text-muted">
             <MapPin className="h-3.5 w-3.5" aria-hidden />
             সেভ করলে সাইটে সাথে সাথে আপডেট হবে

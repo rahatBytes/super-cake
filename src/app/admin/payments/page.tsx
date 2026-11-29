@@ -180,7 +180,7 @@ export default async function AdminPaymentsPage({
                     </td>
                     <td className="px-4 py-3">{METHOD_LABEL[p.method] ?? p.method}</td>
                     <td className="px-4 py-3">
-                      {p.trx_id ? <span className="font-mono text-xs font-bold">{p.trx_id}</span> : <span className="text-xs text-muted">—</span>}
+                      {p.trx_id ? <span className="inline-block max-w-[11rem] break-all font-mono text-xs font-bold">{p.trx_id}</span> : <span className="text-xs text-muted">—</span>}
                     </td>
                     <td className="px-4 py-3 font-extrabold">{formatBDT(p.amount)}</td>
                     <td className="px-4 py-3">

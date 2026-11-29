@@ -37,9 +37,9 @@ export default async function AdminOverviewPage() {
 
   const cards = [
     {
-      label: "মোট অর্ডার",
+      label: "সক্রিয় অর্ডার",
       value: String(stats.total_orders),
-      sub: `${stats.delivered_orders} ডেলিভারি সম্পন্ন`,
+      sub: `${stats.delivered_orders} ডেলিভারি সম্পন্ন · বাতিল বাদে`,
       icon: ClipboardList,
       tone: "bg-brand/12 text-brand-strong",
     },

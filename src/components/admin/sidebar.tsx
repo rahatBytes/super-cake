@@ -188,7 +188,7 @@ export function AdminSidebar({ unread, soundEnabled = true, soundVolume = 50, so
         onClick={() => setOpen(true)}
         aria-label="অ্যাডমিন মেনু খুলুন"
         aria-expanded={open}
-        className="fixed left-3 top-3 z-50 grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface shadow-soft lg:hidden"
+        className="fixed left-3 top-3 z-50 grid h-9 w-9 place-items-center rounded-xl border border-line bg-surface shadow-soft lg:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden />
         {unread > 0 && (

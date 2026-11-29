@@ -209,7 +209,7 @@ export function OrdersTable({ orders }: { orders: Order[] }) {
                     <td className="px-4 py-3 text-xs text-muted">{formatDateTime(o.created_at)}</td>
                     <td className="px-4 py-3 text-right">
                       <Link href={`/admin/orders/${o.id}`} className="btn btn-soft btn-sm">
-                        Details
+                        বিস্তারিত
                       </Link>
                     </td>
                   </tr>

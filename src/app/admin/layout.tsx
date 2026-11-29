@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="lg:pl-64">
         {/* top bar */}
         <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur">
-          <div className="flex h-16 items-center justify-between gap-3 px-4 pl-16 lg:pl-6">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 pl-[4.5rem] lg:pl-6">
             <div className="min-w-0">
               <p className="truncate text-sm font-extrabold">Admin Dashboard</p>
               <p className="truncate text-xs text-muted">
