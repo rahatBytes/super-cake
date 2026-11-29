@@ -88,6 +88,8 @@ export function OrderWizard({
 }) {
   const { items, subtotal, setQty, remove } = useCart();
   const formRef = useRef<HTMLFormElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const mounted = useRef(false);
 
   const [step, setStep] = useState(0);
   const [occasion, setOccasion] = useState<Occasion>("birthday");
@@ -289,6 +291,17 @@ export function OrderWizard({
 
   const nextDisabled = step === 1 && items.length === 0;
 
+  // Each step is a different section at the same scroll offset, so after
+  // moving forward the new step kept starting far down the page. Bring the
+  // wizard back to the top whenever the step changes (not on first mount).
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [step]);
+
   /* ---------- empty cart ---------- */
   if (items.length === 0) {
     return (
@@ -320,7 +333,7 @@ export function OrderWizard({
   const errorStep = stepForField(state.field);
 
   return (
-    <div className="grid gap-7 lg:grid-cols-[1.55fr_1fr]">
+    <div ref={topRef} className="grid scroll-mt-24 gap-7 lg:grid-cols-[1.55fr_1fr]">
       {/* ------------- left: steps ------------- */}
       <div>
         {/* progress */}

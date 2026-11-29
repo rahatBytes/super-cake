@@ -397,69 +397,71 @@ export function CakeForm({ cake, categories, flavours }: { cake?: Cake; categori
                 <strong className="text-fg">প্রথম ছবিটাই</strong> কার্ড, লিস্ট ও হোমপেজে দেখানো হয় — ◀ ▶ দিয়ে ক্রম বদলান, “প্রথমে” দিয়ে সরাসরি কভার বানান।
               </p>
               {entries.map((entry, index) => (
-                <div key={entry.key} className="relative">
-                  <Image
-                    src={entry.preview}
-                    alt="কেকের ছবি"
-                    width={96}
-                    height={96}
-                    unoptimized={entry.file !== null}
-                    onLoad={(e) => {
-                      const img = e.currentTarget;
-                      setPreviewDims((prev) =>
-                        prev[entry.key]
-                          ? prev
-                          : { ...prev, [entry.key]: `${img.naturalWidth}×${img.naturalHeight}` },
-                      );
-                    }}
-                    className={`h-24 w-24 rounded-xl border border-line ${imageFit === "contain" ? "object-contain bg-surface" : "object-cover"}`}
-                  />
-                  {previewDims[entry.key] && (
-                    <span className="absolute right-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      {previewDims[entry.key]}
-                    </span>
-                  )}
-                  {index === 0 && (
-                    <span className="absolute left-1 top-1 rounded bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-brand-fg">
-                      প্রথম ছবি
-                    </span>
-                  )}
-                  <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => moveImage(index, -1)}
-                        disabled={index === 0}
-                        aria-label="ছবিটি একধাপ আগে আনুন"
-                        className="grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white disabled:opacity-30"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveImage(index, 1)}
-                        disabled={index === entries.length - 1}
-                        aria-label="ছবিটি একধাপ পরে নিন"
-                        className="grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white disabled:opacity-30"
-                      >
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                    </div>
-                    {index > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setCover(index)}
-                        className="rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-bold text-white"
-                      >
-                        প্রথমে
-                      </button>
+                <div key={entry.key} className="relative w-[104px]">
+                  <div className="relative">
+                    <Image
+                      src={entry.preview}
+                      alt="কেকের ছবি"
+                      width={104}
+                      height={96}
+                      unoptimized={entry.file !== null}
+                      onLoad={(e) => {
+                        const img = e.currentTarget;
+                        setPreviewDims((prev) =>
+                          prev[entry.key]
+                            ? prev
+                            : { ...prev, [entry.key]: `${img.naturalWidth}×${img.naturalHeight}` },
+                        );
+                      }}
+                      className={`h-24 w-full rounded-xl border border-line ${imageFit === "contain" ? "object-contain bg-surface" : "object-cover"}`}
+                    />
+                    {previewDims[entry.key] && (
+                      <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 py-0.5 text-[10px] font-semibold text-white">
+                        {previewDims[entry.key]}
+                      </span>
                     )}
                   </div>
+
+                  <div className="mt-1.5 grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveImage(index, -1)}
+                      disabled={index === 0}
+                      aria-label="ছবিটি একধাপ আগে আনুন"
+                      className="grid h-7 place-items-center rounded-lg border border-line bg-bg text-muted transition-colors hover:text-fg disabled:opacity-35"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveImage(index, 1)}
+                      disabled={index === entries.length - 1}
+                      aria-label="ছবিটি একধাপ পরে নিন"
+                      className="grid h-7 place-items-center rounded-lg border border-line bg-bg text-muted transition-colors hover:text-fg disabled:opacity-35"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden />
+                    </button>
+                  </div>
+
+                  {index === 0 ? (
+                    <p className="mt-1 grid h-7 w-full place-items-center rounded-lg bg-brand/12 text-[11px] font-extrabold text-brand-strong">
+                      প্রথম ছবি
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCover(index)}
+                      className="mt-1 h-7 w-full rounded-lg border border-line bg-bg text-[11px] font-bold text-muted transition-colors hover:border-brand/40 hover:text-fg"
+                    >
+                      প্রথমে আনুন
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => removeImage(entry)}
                     aria-label={`ছবি মুছুন ${entry.url ?? entry.file?.name ?? ""}`}
-                    className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-danger text-white shadow-soft"
+                    className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-danger text-white shadow-soft"
                     onMouseEnter={() => removeImageIcon.current?.startAnimation()}
                     onMouseLeave={() => removeImageIcon.current?.stopAnimation()}
                   >

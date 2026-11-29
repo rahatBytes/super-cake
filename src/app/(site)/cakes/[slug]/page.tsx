@@ -7,7 +7,7 @@ import { Facebook, Instagram } from "@animateicons/react/huge";
 import { AnimIcon } from "@/components/ui/anim-icon";
 import { getCachedSettings, listCachedCakes } from "@/lib/store/cache";
 import { getCakeBySlug, getApprovedReviews } from "@/lib/store/queries";
-import { OCCASIONS, SITE } from "@/lib/constants";
+import { SITE } from "@/lib/constants";
 import { ldJson, productLd, breadcrumbLd } from "@/lib/seo";
 import { CakeGallery } from "@/components/cake-gallery";
 import { CakePurchase } from "@/components/cake-purchase";
@@ -154,20 +154,6 @@ export default async function CakeDetailPage({ params }: Ctx) {
           )}
 
           <p className="prose-bn mt-4 text-[15px] leading-relaxed text-muted">{cake.description}</p>
-
-          {cake.occasions.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {cake.occasions.map((o) => {
-                const meta = OCCASIONS.find((x) => x.value === o);
-                if (!meta) return null;
-                return (
-                  <Link key={o} href={`/cakes?occasion=${o}`} className="chip !text-[13px]">
-                    <span aria-hidden>{meta.emoji}</span> {meta.label}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
 
           <div className="mt-6">
             <CakePurchase
