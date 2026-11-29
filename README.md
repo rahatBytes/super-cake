@@ -278,6 +278,7 @@ the customer can simply retry.
 | `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | optional | Enable PostgreSQL + Storage |
 | `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_ID` / `WHATSAPP_FROM_NUMBER` | optional | Cloud API sending + OTP webhook |
 | `WHATSAPP_WABA_ID` / `WHATSAPP_VERIFY_TOKEN` / `WHATSAPP_APP_SECRET` | optional | Templates + webhook |
+| `WHATSAPP_ADMIN_PHONE` | optional | Owner's own number for new-order alerts (falls back to the public WhatsApp number) |
 | `WHATSAPP_TEMPLATES_ENABLED` / `WHATSAPP_TEMPLATE_LANG` | optional | Template sending (enable after approval) |
 | `WHATSAPP_CATALOG_ID` / `WHATSAPP_CATALOG_CATEGORY` / `WHATSAPP_CATALOG_CURRENCY` | optional | Meta catalog sync + catalog orders (`WHATSAPP_CATALOG_ID` required for those two) |
 | `WHATSAPP_AUTOMATION_ENABLED` | optional | Master switch for automatic sends |

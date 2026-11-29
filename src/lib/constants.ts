@@ -141,6 +141,11 @@ export const WHATSAPP = {
   verifyToken: process.env.WHATSAPP_VERIFY_TOKEN || "",
   appSecret: process.env.WHATSAPP_APP_SECRET || "",
   /**
+   * Owner's own number for new-order alerts. Empty → `settings.whatsapp_phone`
+   * (the public number), which is what the store already had.
+   */
+  adminPhone: process.env.WHATSAPP_ADMIN_PHONE || "",
+  /**
    * Meta Commerce catalog connected to this WhatsApp account. Required for
    * catalog sync and for accepting `type: "order"` webhooks; everything else
    * works without it.

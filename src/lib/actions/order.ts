@@ -10,7 +10,7 @@ import { checkoutSchema, reviewSchema, trackSchema } from "@/lib/validators";
 import { customExtras } from "@/lib/custom-design";
 import { buildBreakdown, evaluatePromo, evaluateReferral, referralDiscount } from "@/lib/pricing";
 import type { Order, OrderStatusHistory, Review } from "@/lib/types";
-import { notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
+import { adminAlertPhone, notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
 import { initiatePayStation, payStationConfigured } from "@/lib/paystation";
 import { markCartConverted } from "@/lib/whatsapp/cart";
 import { isCloudinaryConfigured, MAX_REVIEW_PHOTOS, uploadReviewPhotos } from "@/lib/cloudinary";
@@ -356,7 +356,7 @@ export async function placeOrderAction(
   if (input.payment_method !== "paystation") {
     after(async () => {
       await Promise.allSettled([
-        notifyAdminNewOrder(settings.whatsapp_phone, order.order_no, order.total, order.id),
+        notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), order.order_no, order.total, order.id),
         notifyOrderConfirmation({ order }),
         markCartConverted(order.phone, order.id),
       ]);

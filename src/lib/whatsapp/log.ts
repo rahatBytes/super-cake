@@ -1,5 +1,6 @@
 import { toE164 } from "@/lib/utils";
 import { waDb } from "./db";
+import { SERVICE_WINDOW_TYPE } from "./window";
 
 /**
  * Lifecycle of one outbound message.
@@ -128,8 +129,9 @@ export async function listWhatsAppLogs(query: WhatsAppLogQuery = {}): Promise<Wh
     let builder = db
       .from("whatsapp_messages")
       .select("*")
-      // Order drafts are internal state, not outbound messages.
+      // Drafts and window markers are internal state, not outbound messages.
       .neq("type", "order_draft")
+      .neq("type", SERVICE_WINDOW_TYPE)
       .order("created_at", { ascending: false })
       .limit(Math.min(Math.max(query.limit ?? 100, 1), 500));
     if (query.status) builder = builder.eq("status", query.status);

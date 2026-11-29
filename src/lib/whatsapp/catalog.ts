@@ -4,6 +4,7 @@ import { getCachedSettings } from "@/lib/store/cache";
 import { dhakaDatePlus } from "@/lib/utils";
 import type { Cake, Order, OrderItem } from "@/lib/types";
 import {
+  adminAlertPhone,
   notifyAdminNewOrder,
   notifyOrderConfirmation,
   sendWhatsApp,
@@ -311,7 +312,7 @@ export async function createCatalogOrder(
   const sent = await sendWhatsApp(from, reply);
 
   await Promise.allSettled([
-    notifyAdminNewOrder(settings.whatsapp_phone, order.order_no, order.total, order.id),
+    notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), order.order_no, order.total, order.id),
     notifyOrderConfirmation({ order }),
   ]);
 

@@ -1,11 +1,12 @@
 import { SITE } from "@/lib/constants";
 import { getStore } from "@/lib/store";
 import { getCachedSettings } from "@/lib/store/cache";
-import type { Cake, Order, OrderItem } from "@/lib/types";
+import type { Order, OrderItem } from "@/lib/types";
 import { dhakaDatePlus, formatBDT } from "@/lib/utils";
-import { notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
+import { adminAlertPhone, notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
 import { missingDetailsReply, SLOT_LABEL, type AutoReply } from "./auto-reply";
 import { clearOrderDraft, loadOrderDraft, saveOrderDraft, type OrderDraft } from "./draft";
+import { isDraftComplete, orderIdempotencyKey, priceFor } from "./order-core";
 import {
   decodeConfirmId,
   type OrderConfirmPayload,
@@ -19,17 +20,6 @@ const VALID_OCCASIONS: OrderOccasion[] = [
   "gift",
   "others",
 ];
-
-/** Fallback when a size row disappeared between prompt and confirm. */
-function priceFor(cake: Cake, weight?: number): { unitPrice: number; weight?: number } {
-  const sizes = (cake.sizes ?? []).filter((s) => s.is_available);
-  if (weight != null && sizes.length) {
-    const size = sizes.find((s) => s.weight === weight);
-    if (size) return { unitPrice: size.price, weight: size.weight };
-    return { unitPrice: cake.base_price };
-  }
-  return { unitPrice: cake.base_price, weight: sizes[0]?.weight };
-}
 
 /** A fresh draft from the button payload — the details still have to arrive. */
 function seedDraftFromPayload(p: OrderConfirmPayload): OrderDraft {
@@ -118,9 +108,8 @@ export async function handleOrderConfirm(input: {
     // Meta retries the webhook after a successful confirm — answer with the
     // order that already exists instead of asking for details all over again.
     if (input.metaMessageId) {
-      const existing = await store.findOrderByIdempotencyKey(
-        `wa-order:${input.metaMessageId}`,
-      );
+      const key = orderIdempotencyKey(input.metaMessageId);
+      const existing = key ? await store.findOrderByIdempotencyKey(key) : null;
       if (existing) return { text: acceptedReply(existing) };
     }
     // Recover from a lost draft: the button carries the cake summary but
@@ -147,7 +136,7 @@ export async function handleOrderConfirm(input: {
     });
   }
 
-  if (!draft.name || !draft.address || !draft.phone || !draft.deliveryDate) {
+  if (!isDraftComplete(draft)) {
     return missingDetailsReply({
       draft,
       cake,
@@ -221,7 +210,7 @@ export async function handleOrderConfirm(input: {
       payment_method: "cod",
       note: "WhatsApp-এ সরাসরি অর্ডার করা হয়েছে",
       // Meta retries the webhook; the key makes the retry a no-op.
-      idempotency_key: input.metaMessageId ? `wa-order:${input.metaMessageId}` : undefined,
+      idempotency_key: orderIdempotencyKey(input.metaMessageId),
     });
   } catch (e) {
     if (reservation.ok) {
@@ -241,7 +230,7 @@ export async function handleOrderConfirm(input: {
   // Full summary + admin ping go out through the shared notifiers; the
   // direct reply below only covers the immediate next step.
   await Promise.allSettled([
-    notifyAdminNewOrder(settings.whatsapp_phone, order.order_no, order.total, order.id),
+    notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), order.order_no, order.total, order.id),
     notifyOrderConfirmation({ order }),
   ]);
 

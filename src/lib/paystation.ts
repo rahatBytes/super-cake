@@ -14,7 +14,7 @@
 import { getStore } from "@/lib/store";
 import { SITE } from "@/lib/constants";
 import type { Order } from "@/lib/types";
-import { notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
+import { adminAlertPhone, notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
 
 const SANDBOX_BASE = "https://sandbox.paystation.com.bd";
 const LIVE_BASE = "https://api.paystation.com.bd";
@@ -339,7 +339,7 @@ export async function settlePayStationOrder(
         confirmation_sent_at: new Date().toISOString(),
       });
       await Promise.allSettled([
-        notifyAdminNewOrder(settings.whatsapp_phone, finalOrder.order_no, finalOrder.total, finalOrder.id),
+        notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), finalOrder.order_no, finalOrder.total, finalOrder.id),
         notifyOrderConfirmation({ order: finalOrder }),
       ]);
       await store

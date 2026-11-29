@@ -8,6 +8,7 @@ import type { Order, OrderStatus } from "./types";
 import { formatBDT, formatDate, orderStatusHeadline, toE164 } from "./utils";
 import { clampReplyButtons, type WsButton } from "./whatsapp-menu";
 import { logWhatsAppMessage } from "./whatsapp/log";
+import { isServiceWindowOpen } from "./whatsapp/window";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -188,15 +189,29 @@ export async function sendTemplate(
 }
 
 /**
- * Try the approved template first (when enabled), then fall back to free-form
- * text. The fallback keeps local/demo mode working before templates exist.
+ * Deliver a business message the cheapest way Meta allows.
+ *
+ * 1. Customer messaged us in the last 24h → free-form service message: free
+ *    and instant, no template needed.
+ * 2. Window closed → only an approved template can start the conversation
+ *    (free-form text is rejected with `#131047`).
+ * 3. Template disabled or rejected → try free-form anyway: this is what keeps
+ *    local/demo mode and test recipients working.
+ *
+ * `forceTemplate` is for marketing sends (cart reminders, wishes): those must
+ * always be business-initiated templates, never a free-form promo.
  */
 async function sendWithFallback(
   to: string,
   templateName: string,
   params: (string | number)[],
   fallbackText: string,
+  opts: { forceTemplate?: boolean } = {},
 ): Promise<WsResult> {
+  if (!opts.forceTemplate && (await isServiceWindowOpen(to))) {
+    return sendWhatsApp(to, fallbackText);
+  }
+
   if (WHATSAPP.templatesEnabled) {
     const template = await sendTemplate(to, templateName, params);
     if (template.ok) return template;
@@ -210,7 +225,9 @@ async function sendWithFallback(
     };
   }
 
-  return sendWhatsApp(to, fallbackText);
+  const result = await sendWhatsApp(to, fallbackText);
+  if (result.ok) return result;
+  return { ...result, detail: `outside 24h window and templates disabled: ${result.detail}` };
 }
 
 async function logResult(
@@ -307,6 +324,14 @@ function orderSummary(
     "",
     `*ট্র্যাক করুন:* ${SITE.url}/track`,
   ].join("\n");
+}
+
+/**
+ * Owner alerts go to the dedicated admin number when configured
+ * (`WHATSAPP_ADMIN_PHONE`), otherwise to the public WhatsApp number.
+ */
+export function adminAlertPhone(fallback: string): string {
+  return WHATSAPP.adminPhone || fallback;
 }
 
 /** Notify the shop owner about a new order. */
@@ -432,6 +457,7 @@ export async function notifyAbandonedCart(input: {
     WHATSAPP_TEMPLATES.abandonedCart,
     [input.itemName, cartUrl],
     fallback,
+    { forceTemplate: true },
   );
   await logResult("abandoned_cart", input.phone, result, {
     cartId: input.cartId,
@@ -482,6 +508,7 @@ export async function notifyWish(input: {
     templateName,
     [input.name, input.code, `${input.percent}%`, formatDate(input.expiresAt)],
     fallback,
+    { forceTemplate: true },
   );
   await logResult(`${input.kind}_wish`, input.phone, result, {
     templateName: WHATSAPP.templatesEnabled ? templateName : undefined,

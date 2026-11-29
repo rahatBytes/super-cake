@@ -1,4 +1,3 @@
-import { createHmac, timingSafeEqual } from "crypto";
 import { after } from "next/server";
 import { WHATSAPP } from "@/lib/constants";
 import { markMessageRead, sendAutoReply, sendWhatsApp } from "@/lib/whatsapp";
@@ -6,6 +5,8 @@ import { buildAutoReply } from "@/lib/whatsapp/auto-reply";
 import { createCatalogOrder } from "@/lib/whatsapp/catalog";
 import { applyDeliveryStatus, logWhatsAppMessage } from "@/lib/whatsapp/log";
 import { handleOrderConfirm } from "@/lib/whatsapp/order";
+import { verifyMetaSignature } from "@/lib/whatsapp/signature";
+import { markInboundMessage } from "@/lib/whatsapp/window";
 import { BUTTON_COMMANDS } from "@/lib/whatsapp-menu";
 import { verifyPhoneCode } from "@/lib/otp";
 
@@ -94,18 +95,7 @@ function verifySignature(raw: string, signature: string | null): boolean {
     // is added to the environment.
     return true;
   }
-  if (!signature?.startsWith("sha256=")) return false;
-
-  const expected = createHmac("sha256", WHATSAPP.appSecret).update(raw).digest("hex");
-  const received = signature.slice("sha256=".length);
-
-  try {
-    const a = Buffer.from(expected, "hex");
-    const b = Buffer.from(received, "hex");
-    return a.length === b.length && timingSafeEqual(a, b);
-  } catch {
-    return false;
-  }
+  return verifyMetaSignature(raw, signature, WHATSAPP.appSecret);
 }
 
 function extractText(message: MetaMessage): string | null {
@@ -166,6 +156,11 @@ async function processMessages(messages: MetaMessage[]): Promise<void> {
   for (const message of messages) {
     const from = message.from;
     if (!from || alreadyProcessed(message.id)) continue;
+
+    // Every inbound message opens (or refreshes) Meta's 24h service window.
+    // Inside it our replies are free-form and free; outside it only a
+    // template can reach the customer.
+    await markInboundMessage(from);
 
     // Catalog checkout: the customer tapped "order" inside our shared catalog.
     if (message.type === "order" && message.order) {
