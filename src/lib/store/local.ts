@@ -669,6 +669,15 @@ export const localStore: Store = {
       return db.orders[i];
     });
   },
+  async deleteOrder(id) {
+    await tx((db) => {
+      db.orders = db.orders.filter((o) => o.id !== id);
+      db.payments = (db.payments ?? []).filter((p) => p.order_id !== id);
+      db.order_status_history = (db.order_status_history ?? []).filter(
+        (h) => h.order_id !== id,
+      );
+    });
+  },
   async setOrderFlag(orderId, flagged) {
     return tx((db) => {
       const i = db.orders.findIndex((o) => o.id === orderId);

@@ -711,6 +711,12 @@ export const supabaseStore: Store = {
     const { data } = await db().from("orders").select("*").eq("id", id).maybeSingle();
     return data as Order;
   },
+  async deleteOrder(id) {
+    // Payments / status history / order access rows cascade from the FK on
+    // orders(id); WhatsApp log rows keep their history with order_id = null.
+    const { error } = await db().from("orders").delete().eq("id", id);
+    if (error) err(error);
+  },
   async setOrderFlag(orderId, flagged) {
     const { error } = await db()
       .from("orders")

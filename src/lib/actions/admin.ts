@@ -276,6 +276,33 @@ export async function uploadImagesAction(fd: FormData): Promise<{
 
 /* ----------------------------- orders ----------------------------- */
 
+/**
+ * Delete an order for good. Stock/promo reservations are released first so a
+ * removed order never leaves the catalog or a promo permanently consumed.
+ */
+export async function deleteOrderAction(orderId: string): Promise<ActionState> {
+  await guard();
+  const store = getStore();
+  const order = await store.getOrderById(orderId);
+  if (!order) return { error: "অর্ডার পাওয়া যায়নি" };
+
+  try {
+    if (order.order_status !== "cancelled") {
+      await store.releaseStock(
+        order.items.map((item) => ({ cake_id: item.cake_id, quantity: item.quantity })),
+      );
+      await store.releasePromo(order.id);
+      await store.releaseReferral(order.id);
+    }
+    await store.deleteOrder(orderId);
+    revalidatePublic();
+    revalidatePath("/admin/orders");
+    return { success: `অর্ডার ${order.order_no} মুছে ফেলা হয়েছে` };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
 export async function updateOrderStatusAction(
   orderId: string,
   status: OrderStatus,

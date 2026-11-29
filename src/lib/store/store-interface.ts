@@ -169,6 +169,8 @@ export interface Store {
   claimGuestOrders(userId: string, phone: string): Promise<number>;
   createOrder(input: CreateOrderInput): Promise<Order>;
   updateOrder(id: string, patch: Partial<Order>): Promise<Order>;
+  /** Permanently remove an order (its payments and status timeline go too). */
+  deleteOrder(id: string): Promise<void>;
   /** 🚩 Mark/unmark an order as a suspected fake order. */
   setOrderFlag(orderId: string, flagged: boolean): Promise<void>;
 

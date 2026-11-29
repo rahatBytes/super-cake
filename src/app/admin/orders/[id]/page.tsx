@@ -17,6 +17,7 @@ import { formatBDT, formatDateTime, waLink, weightLabel } from "@/lib/utils";
 import { StatusControls } from "@/components/admin/status-controls";
 import { PaymentActions } from "@/components/admin/payment-actions";
 import { FlagToggle } from "@/components/admin/flag-toggle";
+import { OrderDeleteButton } from "@/components/admin/order-delete-button";
 import { CustomDesignSummary } from "@/components/order/custom-design-summary";
 
 export const metadata: Metadata = { title: "Order Details" };
@@ -59,6 +60,7 @@ export default async function AdminOrderDetailPage({
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/invoice/${encodeURIComponent(order.order_no)}`} className="btn btn-soft btn-sm">Invoice</Link>
           <FlagToggle orderId={order.id} flagged={order.is_flagged ?? false} />
+          <OrderDeleteButton orderId={order.id} orderNo={order.order_no} />
           <span className={`badge text-sm ${meta.color}`}>
             {meta.label} · {meta.bn}
           </span>
