@@ -401,3 +401,15 @@ Everything else (build, hosting, bandwidth, SSL, storage) stays on the free tier
 - [ ] Set `CRON_SECRET` in Vercel and confirm the cron run
 - [ ] Replace placeholder cake images with real photos (admin → Cakes → upload)
 - [ ] Set your real bKash number + delivery charge in **Settings**
+
+---
+
+## 🛠 Troubleshooting
+
+| Symptom | What is going on |
+|---|---|
+| `next build` stops with `SecurityFatalError: Your version of Next.js is affected by a known security vulnerability` | Next refuses to build while a published advisory still covers the installed version. Run `npm audit`, take the patched `next` release and rebuild. |
+| `npm test` passes locally but CI reports `Cannot find module ... tests` | CI runs a different Node major than your machine: `node --test <directory>` only resolves as a directory on newer releases. The `test` script therefore uses a glob (`tests/**/*.test.ts`), which every supported version understands. |
+| `Production requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY` | The JSON file store is dev-only. Point at Supabase, or set `ALLOW_LOCAL_STORE=true` for a local production preview. |
+| `AUTH_SECRET is missing or too short (minimum 32 characters)` | Tokens are refused rather than signed with a public default. Set a 32+ character secret. |
+| A WhatsApp free-form send fails with `#131047` | The 24h customer-service window is closed — only an approved template can start the conversation (`WHATSAPP_TEMPLATES_ENABLED=true`). |
