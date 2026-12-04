@@ -328,8 +328,9 @@ src/
 ## ✅ Testing
 
 ```bash
-npm test          # unit tests (Node's built-in runner, no extra deps)
-npm run lint      # eslint
+npm run check    # lint + typecheck + tests, in that order
+npm test         # unit tests only (Node's built-in runner, no extra deps)
+npm run lint     # eslint
 npm run typecheck # tsc --noEmit
 ```
 
@@ -358,6 +359,7 @@ what makes it testable under plain `node --test`.
 | `npm run lint` | eslint |
 | `npm run typecheck` | TypeScript, no emit |
 | `npm test` | unit tests — schemas, pricing, OTP, payments, JSON-LD (Node test runner) |
+| `npm run check` | lint + typecheck + tests in one command |
 | `npm run gen:images` | regenerate placeholder cake artwork |
 | `npm run gen:og` | regenerate the social share image (`og.png`) |
 | `npm run wa:health` | WhatsApp phone/WABA/template health check |
