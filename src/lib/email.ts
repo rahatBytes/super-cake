@@ -5,6 +5,8 @@
 
 import crypto from "crypto";
 
+import type { Order } from "./types";
+
 // Read lazily: a server started before the key existed must not keep serving
 // the stale value, and tests need to be able to inspect the config.
 function resendApiKey(): string | undefined {
@@ -238,6 +240,14 @@ export async function sendOrderConfirmationEmail(
             <span style="color: #666;">Delivery Date:</span>
             <strong>${deliveryDate}</strong>
           </div>
+          ${
+            items
+              ? `<div style="display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px;">
+            <span style="color: #666; flex-shrink: 0;">Items:</span>
+            <strong style="text-align: right; font-weight: 600;">${items}</strong>
+          </div>`
+              : ""
+          }
           <div style="display: flex; justify-content: space-between; border-top: 1px solid #eee; padding-top: 8px; margin-top: 8px;">
             <span style="color: #666;">Total:</span>
             <strong style="color: #ff6b6b; font-size: 18px;">৳${total.toLocaleString()}</strong>
@@ -253,4 +263,20 @@ export async function sendOrderConfirmationEmail(
   `;
 
   return sendEmail(email, subject, html);
+}
+
+/**
+ * Order confirmation, shaped for the notification fan-out next to
+ * `notifyOrderConfirmation`. Returns `skipped` when checkout left the email
+ * blank, so callers can ignore the result entirely.
+ */
+export async function notifyOrderConfirmationEmail(order: Order): Promise<EmailResult> {
+  const email = order.email?.trim();
+  if (!email) return { ok: false, error: "skipped" };
+
+  const items = order.items
+    .map((item) => `${item.name}${item.weight ? ` (${item.weight} lb)` : ""} × ${item.quantity}`)
+    .join(", ");
+
+  return sendOrderConfirmationEmail(email, order.order_no, order.total, items, order.delivery_date);
 }

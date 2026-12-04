@@ -15,6 +15,7 @@ import { getStore } from "@/lib/store";
 import { SITE } from "@/lib/constants";
 import type { Order } from "@/lib/types";
 import { adminAlertPhone, notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
+import { notifyOrderConfirmationEmail } from "@/lib/email";
 import {
   normalizeTrxStatus,
   payStationBaseUrl,
@@ -311,6 +312,7 @@ export async function settlePayStationOrder(
       await Promise.allSettled([
         notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), finalOrder.order_no, finalOrder.total, finalOrder.id),
         notifyOrderConfirmation({ order: finalOrder }),
+        notifyOrderConfirmationEmail(finalOrder),
       ]);
       await store
         .createNotification({

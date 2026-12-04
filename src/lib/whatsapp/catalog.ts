@@ -3,6 +3,7 @@ import { getStore } from "@/lib/store";
 import { getCachedSettings } from "@/lib/store/cache";
 import { dhakaDatePlus } from "@/lib/utils";
 import type { Cake, Order, OrderItem } from "@/lib/types";
+import { notifyOrderConfirmationEmail } from "@/lib/email";
 import {
   adminAlertPhone,
   notifyAdminNewOrder,
@@ -314,6 +315,7 @@ export async function createCatalogOrder(
   await Promise.allSettled([
     notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), order.order_no, order.total, order.id),
     notifyOrderConfirmation({ order }),
+    notifyOrderConfirmationEmail(order),
   ]);
 
   return {

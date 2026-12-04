@@ -11,6 +11,7 @@ import { customExtras } from "@/lib/custom-design";
 import { buildBreakdown, evaluatePromo, evaluateReferral, referralDiscount } from "@/lib/pricing";
 import type { Order, OrderStatusHistory, Review } from "@/lib/types";
 import { adminAlertPhone, notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
+import { notifyOrderConfirmationEmail } from "@/lib/email";
 import { initiatePayStation, payStationConfigured } from "@/lib/paystation";
 import { markCartConverted } from "@/lib/whatsapp/cart";
 import { isCloudinaryConfigured, MAX_REVIEW_PHOTOS, uploadReviewPhotos } from "@/lib/cloudinary";
@@ -358,6 +359,7 @@ export async function placeOrderAction(
       await Promise.allSettled([
         notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), order.order_no, order.total, order.id),
         notifyOrderConfirmation({ order }),
+        notifyOrderConfirmationEmail(order),
         markCartConverted(order.phone, order.id),
       ]);
     });

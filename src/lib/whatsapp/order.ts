@@ -2,6 +2,7 @@ import { SITE } from "@/lib/constants";
 import { getStore } from "@/lib/store";
 import { getCachedSettings } from "@/lib/store/cache";
 import type { Order, OrderItem } from "@/lib/types";
+import { notifyOrderConfirmationEmail } from "@/lib/email";
 import { dhakaDatePlus, formatBDT } from "@/lib/utils";
 import { adminAlertPhone, notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
 import { missingDetailsReply, SLOT_LABEL, type AutoReply } from "./auto-reply";
@@ -232,6 +233,7 @@ export async function handleOrderConfirm(input: {
   await Promise.allSettled([
     notifyAdminNewOrder(adminAlertPhone(settings.whatsapp_phone), order.order_no, order.total, order.id),
     notifyOrderConfirmation({ order }),
+    notifyOrderConfirmationEmail(order),
   ]);
 
   return { text: acceptedReply(order) };
