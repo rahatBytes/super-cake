@@ -161,10 +161,6 @@ async function persist(db: DB): Promise<void> {
 }
 
 /**
- * Serialise writes and mutate a clone so a thrown error cannot leave the
- * in-memory database half-updated.
- */
-/**
  * First free slug derived from `base` (`name`, `-2`, -3, ...), ignoring the
  * row being edited. Mirrors the UNIQUE index the production tables have.
  */
@@ -179,6 +175,12 @@ function uniqueSlugIn(
   );
 }
 
+/**
+ * Run one mutation as a transaction: every write is queued behind the previous
+ * one, works on a clone of the database so a thrown error cannot leave the
+ * in-memory copy half-updated, and only lands in `globalThis` once the file
+ * has been written.
+ */
 async function tx<T>(fn: (db: DB) => T | Promise<T>): Promise<T> {
   const g = globalThis as unknown as {
     __scdb?: Promise<DB>;
