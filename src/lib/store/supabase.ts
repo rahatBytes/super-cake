@@ -1,3 +1,15 @@
+/**
+ * Supabase (PostgreSQL) implementation.
+ * Activated automatically when NEXT_PUBLIC_SUPABASE_URL and
+ * SUPABASE_SERVICE_ROLE_KEY are present in .env.local.
+ *
+ * All writes run server-side with the service role key, so the anon key
+ * never leaves the server for privileged operations.
+ *
+ * The client itself is created on first query rather than at import time, so
+ * importing this module is free and a missing configuration surfaces as a
+ * clear error where it is used instead of at start-up.
+ */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
   Banner,
@@ -27,15 +39,6 @@ import type {
   Store,
   StoreOperationResult,
 } from "./store-interface";
-
-/**
- * Supabase (PostgreSQL) implementation.
- * Activated automatically when NEXT_PUBLIC_SUPABASE_URL and
- * SUPABASE_SERVICE_ROLE_KEY are present in .env.local.
- *
- * All writes run server-side with the service role key, so the anon key
- * never leaves the server for privileged operations.
- */
 
 let client: SupabaseClient | null = null;
 

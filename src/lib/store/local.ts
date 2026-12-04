@@ -1,3 +1,12 @@
+/**
+ * JSON-file implementation of `Store` — the zero-config backend.
+ *
+ * The whole database lives in `.data/db.json`: it is seeded from `seed.ts`
+ * when the file is missing, cached on `globalThis` so a dev-server reload
+ * keeps the same data, and written through a temp file plus rename so a crash
+ * mid-write cannot leave a truncated file behind. `getStore()` only hands out
+ * this store outside production (or with `ALLOW_LOCAL_STORE=true`).
+ */
 import { promises as fs } from "fs";
 import path from "path";
 import type {

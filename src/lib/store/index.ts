@@ -1,3 +1,7 @@
+/**
+ * Data-store entry point: choose the live backend and re-export its contract.
+ * See `store-interface.ts` for what a backend must provide.
+ */
 import type { Store } from "./store-interface";
 import { localStore } from "./local";
 import { supabaseStore } from "./supabase";

@@ -1,3 +1,12 @@
+/**
+ * The demo catalogue — cakes, sizes, users, orders, promos, reviews, posts
+ * and banners — written the first time the local store opens an empty
+ * `.data/db.json`.
+ *
+ * `SEED_SETTINGS` lives here too because both backends merge it *under* what
+ * is already stored: a setting added later shows up everywhere without
+ * wiping anyone's configuration.
+ */
 import type {
   Banner,
   BlogPost,

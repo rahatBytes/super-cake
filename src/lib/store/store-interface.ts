@@ -1,3 +1,11 @@
+/**
+ * The `Store` contract every data backend implements.
+ *
+ * Two implementations ship with the app — `local.ts` (JSON files, for the
+ * zero-config demo) and `supabase.ts` (PostgreSQL) — and `getStore()` picks
+ * one at runtime. Pages and server actions import `Store` from here, never a
+ * concrete backend, so changing storage never touches a call site.
+ */
 import type {
   Banner,
   BlogPost,
