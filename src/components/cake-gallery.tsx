@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Cancel01, ChevronLeft, ChevronRight, Expand } from "@animateicons/react/huge";
 import { useAnimIcon } from "@/components/ui/use-anim-icon";
-import { SkeletonLoader } from "@/components/ui/skeleton-loader";
 
 export function CakeGallery({
   images,

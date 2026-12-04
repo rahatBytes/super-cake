@@ -7,7 +7,6 @@ import Image from "next/image";
 
 export function UIEffectsDemo() {
   const [activeTab, setActiveTab] = useState("tilt");
-  const [imageLoaded, setImageLoaded] = useState(false);
   const [showSkeletons, setShowSkeletons] = useState(false);
 
   return (

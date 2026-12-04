@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, Login01, Menu01, ShoppingBag01 } from "@animateicons/react/huge";
 import { X } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
-import { AnimIcon } from "@/components/ui/anim-icon";
 import { useCart } from "@/components/cart/cart-context";
 import { useAnimIcon } from "@/components/ui/use-anim-icon";
 
