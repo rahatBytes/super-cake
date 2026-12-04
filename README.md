@@ -318,7 +318,7 @@ src/
 │  ├─ whatsapp/          # auto-reply, order draft, service window
 │  ├─ *-core.ts          # pure logic extracted from auth/otp/paystation — no
 │  │                     #   next/ or fs imports, so `node --test` can load it
-│  ├─ auth.ts password.ts validators.ts pricing.ts seo.ts email.ts
+│  ├─ auth.ts password.ts validators.ts pricing.ts whatsapp.ts seo.ts email.ts
 │  └─ types.ts constants.ts utils.ts upload.ts rate-limit.ts
 └─ tests/                # node --test suites (see Testing below)
 ```
