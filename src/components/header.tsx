@@ -106,6 +106,7 @@ export function Header() {
               <Link
                 key={n.href}
                 href={n.href}
+                aria-current={active ? "page" : undefined}
                 className={`relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
                   active ? "text-brand-strong" : "text-muted hover:text-fg"
                 }`}
@@ -207,6 +208,7 @@ export function Header() {
                   <Link
                     href={n.href}
                     onClick={() => setMenuOpen(false)}
+                    aria-current={pathname === n.href ? "page" : undefined}
                     className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${
                       pathname === n.href ? "bg-brand/20 text-brand-strong" : "text-muted hover:bg-fg/5"
                     }`}
