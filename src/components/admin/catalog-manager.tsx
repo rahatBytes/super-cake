@@ -80,6 +80,7 @@ function ListSection({
           maxLength={60}
           defaultValue={editing?.name ?? ""}
           placeholder={editing ? "নাম বদলান…" : `নতুন ${bn} যোগ করুন…`}
+          aria-label={editing ? `${bn} এর নাম` : `নতুন ${bn} এর নাম`}
           className="field min-w-52 flex-1"
         />
         <button type="submit" disabled={pending} className="btn btn-primary btn-sm">
@@ -108,8 +109,8 @@ function ListSection({
                 <td className="px-2 py-2 text-muted">{usage[item.name] ?? 0} টি</td>
                 <td className="px-2 py-2">
                   <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => { setEditingId(item.id); setFormKey((k) => k + 1); }} className="btn btn-ghost btn-sm">Edit</button>
-                    <button type="button" disabled={pendingDelete} onClick={() => remove(item)} className="btn btn-ghost btn-sm">Delete</button>
+                    <button type="button" onClick={() => { setEditingId(item.id); setFormKey((k) => k + 1); }} className="btn btn-ghost btn-sm" aria-label={`${item.name} সম্পাদনা করুন`}>Edit</button>
+                    <button type="button" disabled={pendingDelete} onClick={() => remove(item)} className="btn btn-ghost btn-sm" aria-label={`${item.name} মুছুন`}>Delete</button>
                   </div>
                 </td>
               </tr>
