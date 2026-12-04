@@ -28,7 +28,7 @@ export {
 
 /* ---------------- request helpers ---------------- */
 
-export async function getSessionUserId(): Promise<string | null> {
+async function getSessionUserId(): Promise<string | null> {
   const store = await cookies();
   return verifySessionToken(store.get(SESSION_COOKIE)?.value);
 }

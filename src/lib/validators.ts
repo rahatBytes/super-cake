@@ -31,9 +31,9 @@ export const passwordSchema = z
   .min(8, "পাসওয়ার্ড অন্তত ৮ অক্ষর হতে হবে")
   .max(128, "পাসওয়ার্ড ১২৮ অক্ষরের বেশি হতে পারে না");
 
-export const occasionSchema = z.enum(["birthday", "anniversary", "occasion", "gift", "others"]);
+const occasionSchema = z.enum(["birthday", "anniversary", "occasion", "gift", "others"]);
 
-export const orderItemSchema = z.object({
+const orderItemSchema = z.object({
   cake_id: z.string().min(1),
   name: z.string().min(1).max(120),
   slug: z.string().min(1).max(160),

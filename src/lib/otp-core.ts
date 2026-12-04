@@ -9,7 +9,7 @@ export const MAX_OTP_ATTEMPTS = 5;
  * auth secrets and finally to a development-only value so local runs work
  * without configuration.
  */
-export function otpSecret(): string {
+function otpSecret(): string {
   return (
     process.env.OTP_SECRET?.trim() ||
     process.env.AUTH_SECRET?.trim() ||

@@ -15,7 +15,7 @@ export interface PriceBreakdown {
   notes: string[];
 }
 
-export function sumItems(items: Pick<OrderItem, "unit_price" | "quantity">[]): number {
+function sumItems(items: Pick<OrderItem, "unit_price" | "quantity">[]): number {
   return items.reduce((s, i) => s + i.unit_price * i.quantity, 0);
 }
 
@@ -30,7 +30,7 @@ export interface PromoResult {
  * Promo expiry is a business-day deadline in Dhaka. Date-only values (from the
  * admin date input) stay valid until 23:59:59.999 Asia/Dhaka.
  */
-export function promoExpiryMs(expiresAt: string | null | undefined): number | null {
+function promoExpiryMs(expiresAt: string | null | undefined): number | null {
   if (!expiresAt) return null;
   const raw = expiresAt.trim();
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T23:59:59.999+06:00` : raw;

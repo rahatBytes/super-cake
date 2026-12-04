@@ -116,7 +116,7 @@ export async function markMessageRead(messageId: string): Promise<void> {
  * Meta allows at most 3 buttons with a 20-character title each, so anything
  * longer is truncated rather than rejected by the API.
  */
-export async function sendInteractiveButtons(
+async function sendInteractiveButtons(
   to: string,
   body: string,
   buttons: WsButton[],
@@ -159,7 +159,7 @@ export async function sendAutoReply(
 }
 
 /** Send a Meta-approved message template with body parameters. */
-export async function sendTemplate(
+async function sendTemplate(
   to: string,
   name: string,
   params: (string | number)[],

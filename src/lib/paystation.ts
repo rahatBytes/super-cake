@@ -33,7 +33,7 @@ export {
 const REQUEST_TIMEOUT_MS = 15_000;
 
 /** Where PayStation sends the customer back after hosted checkout. */
-export function payStationCallbackUrl(): string {
+function payStationCallbackUrl(): string {
   return `${SITE.url.replace(/\/+$/, "")}/payment/callback`;
 }
 
@@ -129,7 +129,7 @@ export interface StatusResult {
  * `normalizeTrxStatus` / `isSuccessfulTrxStatus`.
  */
 
-export async function getPayStationStatus(invoiceNumber: string): Promise<StatusResult> {
+async function getPayStationStatus(invoiceNumber: string): Promise<StatusResult> {
   const creds = credentials();
   if (!creds) return { ok: false, error: "not_configured" };
 

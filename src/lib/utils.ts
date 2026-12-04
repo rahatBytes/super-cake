@@ -75,7 +75,7 @@ export function pickUniqueSlug(base: string, taken: Iterable<string>): string {
 
 /* ---------------- timezone-safe helpers (Asia/Dhaka) ---------------- */
 
-export const DHAKA_TIMEZONE = "Asia/Dhaka";
+const DHAKA_TIMEZONE = "Asia/Dhaka";
 
 const dhakaDateFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: DHAKA_TIMEZONE,

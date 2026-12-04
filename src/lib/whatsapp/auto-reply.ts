@@ -328,7 +328,7 @@ function draftHeader(cake: Cake, draft: OrderDraft, settings: Settings): string[
 }
 
 /** One question at a time: name → phone → address → date → slot → review. */
-export function nextStepReply(input: {
+function nextStepReply(input: {
   draft: OrderDraft;
   cake: Cake;
   settings: Settings;
@@ -391,7 +391,7 @@ export function missingDetailsReply(input: {
  * the confirm button. Shared with the confirm handler, which re-checks the
  * draft before actually placing the order.
  */
-export function reviewReply(input: {
+function reviewReply(input: {
   draft: OrderDraft;
   cake: Cake;
   settings: Settings;

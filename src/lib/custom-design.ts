@@ -118,7 +118,7 @@ export interface Syrup {
 }
 
 /** Sponge syrup infusions — soaked into the sponge before assembly. */
-export const DEFAULT_SYRUP_PRICES: Record<string, number> = {
+const DEFAULT_SYRUP_PRICES: Record<string, number> = {
   none: 0,
   vanilla: 100,
   chocolate: 120,
@@ -128,7 +128,7 @@ export const DEFAULT_SYRUP_PRICES: Record<string, number> = {
   rose: 140,
 };
 
-export const DEFAULT_CROWN_PRICES: Record<string, number> = {
+const DEFAULT_CROWN_PRICES: Record<string, number> = {
   none: 0,
   sprinkles: 150,
   pearls: 250,
@@ -176,7 +176,7 @@ export function crownById(id: string | null | undefined): Crown | undefined {
   return CROWNS.find((c) => c.id === id);
 }
 
-export function syrupById(id: string | null | undefined): Syrup | undefined {
+function syrupById(id: string | null | undefined): Syrup | undefined {
   return SYRUPS.find((s) => s.id === id);
 }
 
