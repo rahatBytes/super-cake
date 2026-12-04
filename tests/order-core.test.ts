@@ -27,6 +27,7 @@ function cake(overrides: Partial<Cake> = {}): Cake {
       { weight: 2, price: 1700, is_available: false },
     ],
     created_at: "2026-01-01T00:00:00.000Z",
+    ...overrides,
   } as unknown as Cake;
 }
 
