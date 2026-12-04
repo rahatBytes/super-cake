@@ -13,9 +13,12 @@ export function verifyMetaSignature(
   appSecret: string,
 ): boolean {
   if (!appSecret || !signature) return false;
-  if (!signature.startsWith("sha256=")) return false;
+  // Some proxies pass the header value through with padding around it, so
+  // trim the whole value before looking for the algorithm prefix.
+  const header = signature.trim();
+  if (!header.startsWith("sha256=")) return false;
 
-  const received = signature.slice("sha256=".length).trim();
+  const received = header.slice("sha256=".length).trim();
   // A SHA-256 hex digest is exactly 64 hex characters. Rejecting anything
   // else up front keeps a malformed header out of Buffer/timingSafeEqual.
   if (!/^[0-9a-f]{64}$/i.test(received)) return false;
