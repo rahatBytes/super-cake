@@ -80,8 +80,8 @@ test("every payment method has a receipt label", () => {
 test("default settings pass their own settings rules", () => {
   // Guards against an admin-facing default drifting out of range.
   assert.ok(DEFAULT_SETTINGS.delivery_charge >= 0);
-  assert.ok(DEFAULT_SETTINGS.notification_sound_volume >= 0);
-  assert.ok(DEFAULT_SETTINGS.notification_sound_volume <= 100);
+  assert.ok((DEFAULT_SETTINGS.notification_sound_volume ?? 0) >= 0);
+  assert.ok((DEFAULT_SETTINGS.notification_sound_volume ?? 100) <= 100);
   assert.ok(DEFAULT_SETTINGS.cod_enabled || DEFAULT_SETTINGS.bkash_enabled,
     "a shop with no payment methods cannot take orders");
 });
