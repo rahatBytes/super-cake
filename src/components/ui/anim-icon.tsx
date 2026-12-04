@@ -1,7 +1,5 @@
 "use client";
 
-import { useRef } from "react";
-
 import { useAnimIcon } from "./use-anim-icon";
 
 import {
@@ -21,7 +19,6 @@ import {
   DeliveryTruck01Icon,
   DiscountTag01Icon,
   Edit02Icon,
-  EyeIcon,
   Flag01Icon,
   FireIcon,
   GiftIcon,
@@ -31,7 +28,6 @@ import {
   InformationCircleIcon,
   Link01Icon,
   LockKeyholeIcon,
-  Location01Icon,
   Mail01Icon,
   Megaphone01Icon,
   MoneyBag01Icon,
