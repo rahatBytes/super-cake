@@ -285,6 +285,10 @@ the customer can simply retry.
 | `WHATSAPP_CATALOG_ID` / `WHATSAPP_CATALOG_CATEGORY` / `WHATSAPP_CATALOG_CURRENCY` | optional | Meta catalog sync + catalog orders (`WHATSAPP_CATALOG_ID` required for those two) |
 | `WHATSAPP_AUTOMATION_ENABLED` | optional | Master switch for automatic sends |
 | `PAYSTATION_MERCHANT_ID` / `PAYSTATION_PASSWORD` / `PAYSTATION_BASE_URL` | optional | Enable the PayStation gateway (omit to hide the option at checkout) |
+| `PAYSTATION_LIVE` | optional | `1` to hit the live gateway instead of the sandbox |
+| `RESEND_API_KEY` / `RESEND_FROM_EMAIL` | optional | Send password-reset and verification emails (omit to disable email OTP) |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | optional | Cloudinary image hosting (falls back to local/Supabase storage) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | optional | Browser-side Supabase access (needed with the Supabase URL) |
 | `CRON_SECRET` | optional | Bearer token for the abandoned-cart cron |
 
 ---
@@ -308,11 +312,15 @@ src/
 │  ├─ sitemap.ts robots.ts not-found.tsx
 │  └─ layout.tsx globals.css
 ├─ components/           # UI, cart, order wizard, admin, charts
-└─ lib/
-   ├─ actions/           # server actions (auth, order, admin)
-   ├─ store/             # Store interface + local + supabase impls
-   ├─ auth.ts password.ts validators.ts pricing.ts whatsapp.ts seo.ts
-   └─ types.ts constants.ts utils.ts upload.ts rate-limit.ts
+├─ lib/
+│  ├─ actions/           # server actions (auth, order, admin)
+│  ├─ store/             # Store interface + local + supabase impls
+│  ├─ whatsapp/          # auto-reply, order draft, service window
+│  ├─ *-core.ts          # pure logic extracted from auth/otp/paystation — no
+│  │                     #   next/ or fs imports, so `node --test` can load it
+│  ├─ auth.ts password.ts validators.ts pricing.ts seo.ts email.ts
+│  └─ types.ts constants.ts utils.ts upload.ts rate-limit.ts
+└─ tests/                # node --test suites (see Testing below)
 ```
 
 ---
