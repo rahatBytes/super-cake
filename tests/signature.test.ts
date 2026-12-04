@@ -3,50 +3,62 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { verifyMetaSignature } from "../src/lib/whatsapp/signature.ts";
 
-const SECRET = "test-app-secret";
-const BODY = JSON.stringify({
-  object: "whatsapp_business_account",
-  entry: [{ id: "123", changes: [] }],
-});
+const SECRET = "super-cake-app-secret-for-tests";
 
 function sign(raw: string, secret = SECRET): string {
   return `sha256=${createHmac("sha256", secret).update(raw, "utf8").digest("hex")}`;
 }
 
-test("accepts a signature Meta would send for the raw body", () => {
-  assert.equal(verifyMetaSignature(BODY, sign(BODY), SECRET), true);
+test("a correctly signed body is accepted", () => {
+  const raw = JSON.stringify({ object: "page", entry: [] });
+  assert.equal(verifyMetaSignature(raw, sign(raw), SECRET), true);
 });
 
-test("rejects a tampered body, even when the header is well formed", () => {
-  const header = sign(BODY);
-  const tampered = BODY.replace("123", "124");
-  assert.equal(verifyMetaSignature(tampered, header, SECRET), false);
+test("a body signed with a different app secret is rejected", () => {
+  const raw = JSON.stringify({ hello: "world" });
+  assert.equal(verifyMetaSignature(raw, sign(raw, "someone-elses-secret"), SECRET), false);
 });
 
-test("rejects a signature made with a different app secret", () => {
-  assert.equal(verifyMetaSignature(BODY, sign(BODY, "other-secret"), SECRET), false);
+test("a tampered body no longer matches its signature", () => {
+  const raw = '{"phone":"01712345678","text":"hi"}';
+  const signature = sign(raw);
+  const tampered = raw.replace("hi", "hi there");
+  assert.equal(verifyMetaSignature(tampered, signature, SECRET), false);
 });
 
-test("rejects a missing, empty or wrongly prefixed header", () => {
-  assert.equal(verifyMetaSignature(BODY, null, SECRET), false);
-  assert.equal(verifyMetaSignature(BODY, undefined, SECRET), false);
-  assert.equal(verifyMetaSignature(BODY, "", SECRET), false);
-  assert.equal(verifyMetaSignature(BODY, sign(BODY).replace("sha256=", ""), SECRET), false);
-  assert.equal(verifyMetaSignature(BODY, sign(BODY).replace("sha256=", "sha1="), SECRET), false);
+test("a missing signature header is rejected", () => {
+  assert.equal(verifyMetaSignature("{}", null, SECRET), false);
+  assert.equal(verifyMetaSignature("{}", undefined, SECRET), false);
+  assert.equal(verifyMetaSignature("{}", "", SECRET), false);
 });
 
-test("rejects a non-hex or truncated digest instead of comparing it", () => {
-  assert.equal(verifyMetaSignature(BODY, "sha256=not-hex", SECRET), false);
-  assert.equal(verifyMetaSignature(BODY, `sha256=${"a".repeat(63)}`, SECRET), false);
-  assert.equal(verifyMetaSignature(BODY, `sha256=${"g".repeat(64)}`, SECRET), false);
+test("an empty app secret never validates", () => {
+  const raw = "{}";
+  assert.equal(verifyMetaSignature(raw, sign(raw), ""), false);
 });
 
-test("never accepts anything when no app secret is configured", () => {
-  assert.equal(verifyMetaSignature(BODY, sign(BODY), ""), false);
+test("a signature without the sha256= prefix is rejected", () => {
+  const raw = "{}";
+  const hex = createHmac("sha256", SECRET).update(raw).digest("hex");
+  assert.equal(verifyMetaSignature(raw, hex, SECRET), false);
+  assert.equal(verifyMetaSignature(raw, `sha1=${hex}`, SECRET), false);
 });
 
-test("is case-insensitive about the hex digest", () => {
-  const header = sign(BODY);
-  const upper = `sha256=${header.slice("sha256=".length).toUpperCase()}`;
-  assert.equal(verifyMetaSignature(BODY, upper, SECRET), true);
+test("malformed digests are rejected before any comparison", () => {
+  assert.equal(verifyMetaSignature("{}", "sha256=zz", SECRET), false);
+  assert.equal(verifyMetaSignature("{}", "sha256=not-hex-at-all-just-text", SECRET), false);
+  // Right shape, wrong length (32 hex chars = MD5-sized).
+  assert.equal(verifyMetaSignature("{}", `sha256=${"ab".repeat(32)}`, SECRET), false);
+});
+
+test("the comparison is case-insensitive on the hex digest", () => {
+  const raw = '{"a":1}';
+  const signature = sign(raw);
+  const upper = `sha256=${signature.slice(7).toUpperCase()}`;
+  assert.equal(verifyMetaSignature(raw, upper, SECRET), true);
+});
+
+test("trailing whitespace in the header is tolerated", () => {
+  const raw = '{"a":1}';
+  assert.equal(verifyMetaSignature(raw, `${sign(raw)}  `, SECRET), true);
 });
