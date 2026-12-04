@@ -14,7 +14,6 @@ import {
   getCrownPrice,
   getSyrupPrice,
   getTierFeeValue,
-  syrupById,
   syrupLabel,
   tierExtraFee,
   tiersForWeight,
