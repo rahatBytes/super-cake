@@ -311,17 +311,6 @@ export type CustomOptionKey =
   | "font"
   | "message_color";
 
-export const DEFAULT_CUSTOM_OPTIONS: Record<CustomOptionKey, boolean> = {
-  tiers: true,
-  shape: true,
-  finish: true,
-  crown: true,
-  syrup: true,
-  message: true,
-  font: true,
-  message_color: true,
-};
-
 /* ---------- derived / report shapes ---------- */
 
 export interface DashboardStats {

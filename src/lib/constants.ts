@@ -53,8 +53,6 @@ export const ORDER_STATUS_FLOW: OrderStatus[] = [
 ];
 
 export const WEIGHTS = [0.5, 1, 2, 3, 4, 5] as const;
-/** Custom cake allows up to 5 lb (regular catalog cakes stay ½–3 lb). */
-export const CUSTOM_WEIGHTS = WEIGHTS;
 
 export const WEIGHT_LABEL: Record<number, string> = {
   0.5: "½ Pound",

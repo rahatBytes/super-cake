@@ -83,9 +83,3 @@ export const listCachedCategories = unstable_cache(
   ["public-categories"],
   { tags: [CACHE_TAGS.catalogLists], revalidate: FIVE_MINUTES },
 );
-
-export const listCachedFlavours = unstable_cache(
-  async () => getStore().listFlavours(true),
-  ["public-flavours"],
-  { tags: [CACHE_TAGS.catalogLists], revalidate: FIVE_MINUTES },
-);

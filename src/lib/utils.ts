@@ -227,7 +227,3 @@ export function orderStatusHeadline(orderNo: string, status: string): string {
   };
   return map[status] ?? status;
 }
-
-export function orderStatusMessage(orderNo: string, status: string, store = "Super Cake"): string {
-  return `${store}: ${orderStatusHeadline(orderNo, status)}`;
-}

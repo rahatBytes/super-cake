@@ -128,8 +128,6 @@ export const checkoutSchema = z
     }
   });
 
-export const customOrderSchema = checkoutSchema;
-
 export const reviewSchema = z.object({
   order_id: z.string().min(1).max(100),
   access_token: z.string().min(1).max(500).optional(),
