@@ -62,11 +62,13 @@ export function CakeCard({
   useEffect(() => {
     if (!isLightboxOpen) return;
 
+    // Read the length inside the handler (via the setter) so the listener
+    // itself stays stable — `go` would re-register it on every render.
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isLightboxOpen) return;
       if (e.key === "Escape") setIsLightboxOpen(false);
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") setLightboxIndex((i) => (i + 1 + images.length) % images.length);
+      if (e.key === "ArrowLeft") setLightboxIndex((i) => (i - 1 + images.length) % images.length);
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -75,7 +77,7 @@ export function CakeCard({
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };
-  }, [isLightboxOpen, go]);
+  }, [isLightboxOpen, images.length]);
 
   const openLightbox = (index = 0) => {
     setLightboxIndex(index);
