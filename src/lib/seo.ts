@@ -1,6 +1,6 @@
-import type { Cake, Review, Settings } from "./types";
-import { SITE } from "./constants";
-import { formatBDT } from "./utils";
+import type { Cake, Review, Settings } from "./types.ts";
+import { SITE } from "./constants.ts";
+import { formatBDT } from "./utils.ts";
 
 /** JSON-LD is injected as <script type="application/ld+json"> for rich results. */
 export function organizationLd(settings: Settings) {
