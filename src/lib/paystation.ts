@@ -15,24 +15,22 @@ import { getStore } from "@/lib/store";
 import { SITE } from "@/lib/constants";
 import type { Order } from "@/lib/types";
 import { adminAlertPhone, notifyAdminNewOrder, notifyOrderConfirmation } from "@/lib/whatsapp";
+import {
+  normalizeTrxStatus,
+  payStationBaseUrl,
+  payStationConfigured,
+  type TrxStatus,
+} from "@/lib/paystation-core";
 
-const SANDBOX_BASE = "https://sandbox.paystation.com.bd";
-const LIVE_BASE = "https://api.paystation.com.bd";
+export {
+  isSuccessfulTrxStatus,
+  normalizeTrxStatus,
+  payStationBaseUrl,
+  payStationConfigured,
+  type TrxStatus,
+} from "@/lib/paystation-core";
 
 const REQUEST_TIMEOUT_MS = 15_000;
-
-export function payStationConfigured(): boolean {
-  return Boolean(
-    process.env.PAYSTATION_MERCHANT_ID?.trim() && process.env.PAYSTATION_PASSWORD?.trim(),
-  );
-}
-
-/** Sandbox by default; set PAYSTATION_BASE_URL (or PAYSTATION_LIVE=true) for production. */
-export function payStationBaseUrl(): string {
-  const raw = (process.env.PAYSTATION_BASE_URL ?? "").trim().replace(/\/+$/, "");
-  if (raw) return raw;
-  return process.env.PAYSTATION_LIVE === "true" ? LIVE_BASE : SANDBOX_BASE;
-}
 
 /** Where PayStation sends the customer back after hosted checkout. */
 export function payStationCallbackUrl(): string {
@@ -116,8 +114,6 @@ export async function initiatePayStation(input: InitiateInput): Promise<Initiate
 
 /* ---------------- status ---------------- */
 
-export type TrxStatus = "processing" | "success" | "failed" | "refund";
-
 export interface StatusResult {
   /** false = the API call itself failed (network / auth); see `error`. */
   ok: boolean;
@@ -129,35 +125,9 @@ export interface StatusResult {
 }
 
 /**
- * The docs promise `processing | success | failed | refund`, but the API
- * actually answers `successful` for a completed payment and the IPN has been
- * documented as `Success`. Map every known spelling onto the canonical four —
- * otherwise a paid order silently fails to settle.
+ * The docs promise... — see paystation-core.ts for the alias table and
+ * `normalizeTrxStatus` / `isSuccessfulTrxStatus`.
  */
-const TRX_STATUS_ALIASES: Record<string, TrxStatus> = {
-  processing: "processing",
-  pending: "processing",
-  initiated: "processing",
-  success: "success",
-  successful: "success",
-  complete: "success",
-  completed: "success",
-  paid: "success",
-  failed: "failed",
-  failure: "failed",
-  refund: "refund",
-  refunded: "refund",
-};
-
-/** Canonical status for any gateway spelling; undefined = value we don't know. */
-export function normalizeTrxStatus(value: unknown): TrxStatus | undefined {
-  return TRX_STATUS_ALIASES[String(value ?? "").trim().toLowerCase()];
-}
-
-/** True only for an explicitly successful transaction (never for unknowns). */
-export function isSuccessfulTrxStatus(value: unknown): boolean {
-  return normalizeTrxStatus(value) === "success";
-}
 
 export async function getPayStationStatus(invoiceNumber: string): Promise<StatusResult> {
   const creds = credentials();
