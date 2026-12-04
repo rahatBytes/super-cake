@@ -157,27 +157,6 @@ export async function summarizeWhatsAppLogs(): Promise<Record<string, number>> {
   return counts;
 }
 
-export async function isPhoneOptedOut(phone: string): Promise<boolean> {
-  const db = waDb();
-  if (!db) return false;
-  const normalized = toE164(phone);
-  try {
-    const { data, error } = await db
-      .from("whatsapp_opt_outs")
-      .select("phone")
-      .eq("phone", normalized)
-      .maybeSingle();
-    if (error) {
-      console.warn("[whatsapp] opt-out lookup failed:", error.message);
-      return false;
-    }
-    return Boolean(data);
-  } catch (e) {
-    console.warn("[whatsapp] opt-out lookup failed:", (e as Error).message);
-    return false;
-  }
-}
-
 export async function markPhoneOptedOut(phone: string, reason = "customer requested"): Promise<void> {
   const db = waDb();
   if (!db) return;

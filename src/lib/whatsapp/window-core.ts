@@ -27,8 +27,3 @@ export function isWithinServiceWindow(
   // A clock skew that puts the message in the future still means "just messaged".
   return age < SERVICE_WINDOW_MS;
 }
-
-/** Human-readable hint for logs when a free-form send was impossible. */
-export function windowClosedHint(): string {
-  return "24h service window closed — an approved template is required (set WHATSAPP_TEMPLATES_ENABLED=true)";
-}
