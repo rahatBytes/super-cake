@@ -1,5 +1,7 @@
 # 🎂 Super Cake — Full-Stack Cake Ordering Website
 
+[![CI](https://github.com/rahatBytes/super-cake/actions/workflows/ci.yml/badge.svg)](https://github.com/rahatBytes/super-cake/actions/workflows/ci.yml)
+
 Modern, animated, fully responsive cake ordering site with customer ordering, live order
 tracking, admin dashboard (pie charts), promo codes, delivery charge rules, WhatsApp
 notifications, blog, SEO and reviews.
@@ -315,6 +317,30 @@ src/
 
 ---
 
+## ✅ Testing
+
+```bash
+npm test          # unit tests (Node's built-in runner, no extra deps)
+npm run lint      # eslint
+npm run typecheck # tsc --noEmit
+```
+
+All three run on every push via GitHub Actions (`.github/workflows/ci.yml`).
+
+Tests live in `tests/` and cover the pure logic that is easy to get wrong:
+Zod schemas (`validators.test.ts`), pricing and configurator maths
+(`pricing.test.ts`, `custom-design.test.ts`), date/phone/order-id helpers
+(`utils-dates.test.ts`), OTP hashing (`otp.test.ts`), password hashing
+(`password.test.ts`), rate limiting (`rate-limit.test.ts`), PayStation status
+normalisation (`paystation.test.ts`), JSON-LD (`seo.test.ts`) and the WhatsApp
+order draft flow (`whatsapp.test.ts`, `order-core.test.ts`).
+
+The rule of thumb: anything imported by both client and server belongs in a
+`*-core.ts` module with no `@/` aliases, `fs` or `getStore` imports — that is
+what makes it testable under plain `node --test`.
+
+---
+
 ## 📦 Useful scripts
 
 | Command | What it does |
@@ -323,7 +349,7 @@ src/
 | `npm run build` | production build |
 | `npm run lint` | eslint |
 | `npm run typecheck` | TypeScript, no emit |
-| `npm test` | pricing/utils unit tests (Node test runner) |
+| `npm test` | unit tests — schemas, pricing, OTP, payments, JSON-LD (Node test runner) |
 | `npm run gen:images` | regenerate placeholder cake artwork |
 | `npm run gen:og` | regenerate the social share image (`og.png`) |
 | `npm run wa:health` | WhatsApp phone/WABA/template health check |
