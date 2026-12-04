@@ -1,21 +1,9 @@
-import { createHmac, randomInt, timingSafeEqual } from "crypto";
+import { timingSafeEqual } from "crypto";
 import { getStore } from "./store";
 import type { PhoneVerification, VerificationPurpose } from "./types";
+import { MAX_OTP_ATTEMPTS, OTP_TTL_MS, generateOtp, hashOtp } from "./otp-core";
 
-const OTP_TTL_MS = 10 * 60_000;
-const MAX_ATTEMPTS = 5;
-
-function otpSecret(): string {
-  return (
-    process.env.OTP_SECRET?.trim() ||
-    process.env.AUTH_SECRET?.trim() ||
-    "super-cake-development-only-otp-secret"
-  );
-}
-
-export function hashOtp(code: string): string {
-  return createHmac("sha256", otpSecret()).update(code.trim()).digest("hex");
-}
+export { generateOtp, hashOtp, otpExpiryMinutes, OTP_TTL_MS } from "./otp-core";
 
 function equalHash(a: string, b: string): boolean {
   try {
@@ -30,10 +18,6 @@ function equalHash(a: string, b: string): boolean {
 /** Development fallback when no WhatsApp webhook is configured. */
 function devAutoVerify(): boolean {
   return process.env.NODE_ENV !== "production" || process.env.OTP_DEV_AUTO_VERIFY === "true";
-}
-
-export function generateOtp(): string {
-  return String(randomInt(0, 1_000_000)).padStart(6, "0");
 }
 
 export async function issuePhoneVerification(
@@ -78,7 +62,7 @@ export async function verifyPhoneCode(
     if (record.consumed_at) continue;
     if (new Date(record.expires_at).getTime() < Date.now()) continue;
 
-    if (record.attempts >= MAX_ATTEMPTS) {
+    if (record.attempts >= MAX_OTP_ATTEMPTS) {
       return { ok: false, reason: "অনেকবার ভুল কোড দেওয়া হয়েছে। নতুন কোড নিন।", record };
     }
 
@@ -115,7 +99,7 @@ export async function verifyPhoneCodeTyped(
   if (new Date(record.expires_at).getTime() < Date.now()) {
     return { ok: false, reason: "কোডের মেয়াদ শেষ — আবার পাঠান" };
   }
-  if (record.attempts >= MAX_ATTEMPTS) {
+  if (record.attempts >= MAX_OTP_ATTEMPTS) {
     return { ok: false, reason: "অনেকবার ভুল কোড দেওয়া হয়েছে" };
   }
   if (!equalHash(record.code_hash, hashOtp(code))) {
@@ -126,6 +110,3 @@ export async function verifyPhoneCodeTyped(
   return { ok: true };
 }
 
-export function otpExpiryMinutes(): number {
-  return Math.round(OTP_TTL_MS / 60_000);
-}
