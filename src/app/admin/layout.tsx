@@ -22,6 +22,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-bg">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brand focus:px-5 focus:py-2.5 focus:font-semibold focus:text-brand-fg focus:shadow-xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand"
+      >
+        মূল কন্টেন্টে যান
+      </a>
+
       <AdminSidebar unread={unread} soundEnabled={settings.notification_sound_enabled} soundVolume={settings.notification_sound_volume ?? 50} sounds={settings.notification_sounds ?? {}} />
 
       <div className="lg:pl-64">
@@ -55,7 +62,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[88rem] px-4 py-6 sm:px-6">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-[88rem] px-4 py-6 sm:px-6">{children}</main>
       </div>
     </div>
   );

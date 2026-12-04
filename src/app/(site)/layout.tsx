@@ -22,8 +22,15 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         dangerouslySetInnerHTML={{ __html: ldJson(websiteLd(settings)) }}
       />
 
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brand focus:px-5 focus:py-2.5 focus:font-semibold focus:text-brand-fg focus:shadow-xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand"
+      >
+        মূল কন্টেন্টে যান
+      </a>
+
       <Header />
-      <main className="flex-1">{children}</main>
+      <main id="main" className="flex-1">{children}</main>
       <Footer settings={settings} />
       <CartDrawer />
       <CartReminder whatsappPhone={settings.whatsapp_phone} />
