@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { AlertTriangle, MessageCircle } from "lucide-react";
 import { WHATSAPP } from "@/lib/constants";
 import { CatalogSyncButton } from "@/components/admin/catalog-sync-button";
 import { waDbConfigured } from "@/lib/whatsapp/db";
-import { listWhatsAppLogs, summarizeWhatsAppLogs, type WhatsAppLogStatus } from "@/lib/whatsapp/log";
+import { humanizeWhatsAppDetail, WHATSAPP_SUPPORT_URL } from "@/lib/whatsapp/errors";
+import {
+  getWhatsAppSendHealth,
+  listWhatsAppLogs,
+  summarizeWhatsAppLogs,
+  type WhatsAppLogStatus,
+} from "@/lib/whatsapp/log";
 import { cn, formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "WhatsApp" };
@@ -54,35 +60,6 @@ function asStatus(value: string | string[] | undefined): WhatsAppLogStatus | und
   return raw && raw in STATUS_LABEL ? (raw as WhatsAppLogStatus) : undefined;
 }
 
-/**
- * WhatsApp failures are stored as raw Graph API JSON. Show the human-readable
- * message instead of the whole payload, keeping the raw text as the title.
- */
-function formatDetail(detail: string): string {
-  const raw = detail.trim();
-  if (!raw) return "";
-  let text = raw;
-  if (raw.startsWith("{") || raw.startsWith("[")) {
-    try {
-      const parsed = JSON.parse(raw) as unknown;
-      const node = Array.isArray(parsed) ? parsed[0] : parsed;
-      const err = (node as { error?: unknown })?.error ?? node;
-      const obj = err as { message?: string; error_user_msg?: string; title?: string };
-      if (obj && typeof obj === "object") {
-        const parts = [obj.title, obj.message, obj.error_user_msg].filter(
-          (v): v is string => typeof v === "string" && v.length > 0,
-        );
-        if (parts.length) text = parts.join(" — ");
-      } else if (typeof err === "string") {
-        text = err;
-      }
-    } catch {
-      // Not valid JSON — fall back to the raw text.
-    }
-  }
-  return text.length > 220 ? `${text.slice(0, 220)}…` : text;
-}
-
 export default async function AdminWhatsAppPage({
   searchParams,
 }: {
@@ -92,9 +69,10 @@ export default async function AdminWhatsAppPage({
   const configured = waDbConfigured();
   const catalogConfigured = Boolean(WHATSAPP.token && WHATSAPP.catalogId);
 
-  const [logs, counts] = await Promise.all([
+  const [logs, counts, health] = await Promise.all([
     listWhatsAppLogs({ limit: 200, status }),
     summarizeWhatsAppLogs(),
+    getWhatsAppSendHealth(),
   ]);
 
   const cards = [
@@ -126,6 +104,33 @@ export default async function AdminWhatsAppPage({
           <CatalogSyncButton configured={catalogConfigured} />
         </div>
       </div>
+
+      {health.blocked && (
+        <div className="card flex flex-wrap items-start justify-between gap-3 border-rose-500/40 bg-rose-500/10 p-5">
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400"
+              aria-hidden
+            />
+            <div>
+              <p className="font-bold">Meta API অ্যাক্সেস ব্লকড</p>
+              <p className="mt-1 text-sm text-muted">
+                Business Verification অনুমোদন না হওয়া পর্যন্ত কোনো WhatsApp মেসেজ যাবে না — ফোন
+                ভেরিফিকেশনসহ নতুন রেজিস্ট্রেশনও বন্ধ থাকবে।
+                {health.lastFailureAt && ` শেষ ব্যর্থতা: ${formatDateTime(health.lastFailureAt)}।`}
+              </p>
+            </div>
+          </div>
+          <a
+            href={WHATSAPP_SUPPORT_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-soft btn-sm"
+          >
+            Business Support Home
+          </a>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
@@ -218,7 +223,7 @@ export default async function AdminWhatsAppPage({
                   <td className="max-w-[260px] px-4 py-3 text-[11px] text-muted">
                     {row.detail ? (
                       <span className="break-words" title={row.detail}>
-                        {formatDetail(row.detail)}
+                        {humanizeWhatsAppDetail(row.detail)}
                       </span>
                     ) : (
                       "—"

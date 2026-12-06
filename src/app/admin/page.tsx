@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   BadgeDollarSign,
   CakeSlice,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { getStore } from "@/lib/store";
 import { ORDER_STATUS_META } from "@/lib/constants";
+import { getWhatsAppSendHealth } from "@/lib/whatsapp/log";
 import { formatBDT, formatDateTime } from "@/lib/utils";
 import { AnimIcon } from "@/components/ui/anim-icon";
 import { PieStat, BarStat } from "@/components/admin/charts";
@@ -27,11 +29,13 @@ const OCCASION_LABEL: Record<string, string> = {
 
 export default async function AdminOverviewPage() {
   const store = getStore();
-  const [stats, orders, recentUsers] = await Promise.all([
+  const [stats, orders, recentUsers, waHealth] = await Promise.all([
     store.getDashboardStats(),
     // The overview only previews a handful of rows — don't ship the whole table.
     store.listOrders({ limit: 6 }),
     store.listUsers({ limit: 6 }),
+    // Meta can block the WhatsApp app outright; surface that here too.
+    getWhatsAppSendHealth(),
   ]);
   const recent = orders;
 
@@ -91,6 +95,27 @@ export default async function AdminOverviewPage() {
           সব অর্ডার <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
+
+      {waHealth.blocked && (
+        <div className="card flex flex-wrap items-center justify-between gap-3 border-rose-500/40 bg-rose-500/10 p-5">
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400"
+              aria-hidden
+            />
+            <div>
+              <p className="font-bold">WhatsApp মেসেজ পাঠানো বন্ধ</p>
+              <p className="mt-1 text-sm text-muted">
+                Meta API অ্যাক্সেস ব্লকড করেছে — Business Verification অনুমোদনের পরই মেসেজ
+                (ও ফোন ভেরিফিকেশন) আবার চালু হবে।
+              </p>
+            </div>
+          </div>
+          <Link href="/admin/whatsapp" className="btn btn-soft btn-sm">
+            WhatsApp লগ দেখুন
+          </Link>
+        </div>
+      )}
 
       {/* stat cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

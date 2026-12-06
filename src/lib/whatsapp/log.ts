@@ -1,5 +1,6 @@
 import { toE164 } from "@/lib/utils";
 import { waDb } from "./db";
+import { isApiAccessBlocked } from "./errors";
 import { SERVICE_WINDOW_TYPE } from "./window";
 
 /**
@@ -155,6 +156,31 @@ export async function summarizeWhatsAppLogs(): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   for (const row of rows) counts[row.status] = (counts[row.status] ?? 0) + 1;
   return counts;
+}
+
+/**
+ * Whether the newest outbound attempts are failing because Meta blocked the
+ * app's API access (business verification pending). Used for the admin
+ * warning banners so a blocked account is visible without reading the log.
+ */
+export interface WhatsAppSendHealth {
+  blocked: boolean;
+  lastFailureAt?: string;
+}
+
+export async function getWhatsAppSendHealth(): Promise<WhatsAppSendHealth> {
+  const rows = await listWhatsAppLogs({ limit: 20 });
+
+  // Newest first: a successful send after the failures means it recovered.
+  for (const row of rows) {
+    if (row.status === "sent" || row.status === "delivered" || row.status === "read") {
+      return { blocked: false };
+    }
+    if (row.status === "failed" && isApiAccessBlocked(row.detail)) {
+      return { blocked: true, lastFailureAt: row.created_at };
+    }
+  }
+  return { blocked: false };
 }
 
 export async function markPhoneOptedOut(phone: string, reason = "customer requested"): Promise<void> {
